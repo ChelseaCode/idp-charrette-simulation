@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDP Charrette Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --purple:#6b24ff;
+  --purple-l:#8b54ff;
+  --purple-d:#4a10e0;
+  --purple-faint:#f0ebff;
+  --lime:#a7cb45;
+  --lime-l:#c5e066;
+  --lime-d:#85a530;
+  --lime-faint:#f5fadc;
+  --bg:#f3f5fc;
+  --bg2:#e8ebf8;
+  --pale:#e1efa5;
+  --green:#086d46;
+  --green2:#159d4e;
+  --green-faint:#e6f7ef;
+  --ink:#0d0d1a;
+  --ink2:#2a2a3d;
+  --slate:#5a5a7a;
+  --rule:#d4d8f0;
+  --wh:#ffffff;
+  --card:#ffffff;
+  --red:#cc2233;
+  --red-faint:#fdeaec;
+  --amber:#d4760a;
+  --amber-faint:#fef3e0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Kanit',sans-serif;background:var(--bg);color:var(--ink)}
+
+/* ── SCREENS ── */
+.screen{display:none;height:100vh;overflow:hidden}
+.screen.active{display:flex;flex-direction:column}
+#debrief{overflow-y:auto;height:auto;min-height:100vh}
+
+/* ── WELCOME ── */
+#welcome{
+  background:var(--ink);
+  align-items:stretch;justify-content:stretch;
+  overflow:hidden;position:relative;
+}
+.wc-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 70% 50%, #6b24ff33 0%, transparent 70%),
+             radial-gradient(ellipse 40% 40% at 20% 80%, #a7cb4522 0%, transparent 60%),
+             radial-gradient(ellipse 30% 30% at 80% 10%, #159d4e22 0%, transparent 60%);
+}
+.wc-grid{
+  position:absolute;inset:0;opacity:.06;
+  background-image:linear-gradient(rgba(167,203,69,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(167,203,69,.5) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.wc-inner{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;
+  width:100%;height:100%;
+  padding:40px 60px 40px 60px;
+  overflow-y:auto;
+}
+.wc-top{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px}
+.wc-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(107,36,255,.3);border:1px solid rgba(107,36,255,.5);
+  color:var(--lime);padding:6px 16px;font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;font-family:'Montserrat',sans-serif;font-weight:700;
+  margin-bottom:24px;width:fit-content;
+}
+.wc-badge::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--lime);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+.wc-title{
+  font-family:'Montserrat',sans-serif;font-weight:900;
+  font-size:clamp(42px,7vw,88px);line-height:.92;
+  color:var(--wh);margin-bottom:8px;
+  letter-spacing:-.02em;
+}
+.wc-title .accent{color:var(--lime)}
+.wc-title .block{display:block}
+.wc-sub{
+  font-family:'Kanit',sans-serif;font-weight:300;
+  font-size:clamp(14px,2vw,18px);color:rgba(255,255,255,.55);
+  margin-bottom:40px;line-height:1.6;max-width:520px;
+}
+.wc-stats{display:flex;gap:0;margin-bottom:44px}
+.wc-stat{
+  padding:20px 28px;border-right:1px solid rgba(255,255,255,.08);
+}
+.wc-stat:first-child{padding-left:0}
+.wc-stat .n{
+  font-family:'Montserrat',sans-serif;font-weight:900;
+  font-size:44px;color:var(--lime);line-height:1;
+}
+.wc-stat .l{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-top:2px}
+.wc-btns{display:flex;gap:12px;flex-wrap:wrap}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 28px;font-family:'Montserrat',sans-serif;font-size:11px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border:none;cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.btn-purple{background:var(--purple);color:white}
+.btn-purple:hover{background:var(--purple-l);transform:translateY(-1px);box-shadow:0 8px 24px rgba(107,36,255,.35)}
+.btn-lime{background:var(--lime);color:var(--ink)}
+.btn-lime:hover{background:var(--lime-l);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.2)}
+.btn-ghost:hover{border-color:var(--lime);color:var(--lime)}
+.btn-green{background:var(--green2);color:white}
+.btn-green:hover{background:var(--green)}
+.btn-ink{background:var(--ink);color:white}
+.btn-red{background:var(--red);color:white}
+.btn-sm{padding:6px 14px;font-size:9px}
+.btn-lg{padding:16px 40px;font-size:12px}
+
+/* ── SCENARIO SELECT ── */
+#scenario-select{flex-direction:column;background:var(--bg)}
+.ss-head{
+  background:var(--ink);color:white;
+  padding:20px 32px 18px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:3px solid var(--purple);
+}
+.ss-head h2{font-family:'Montserrat',sans-serif;font-weight:900;font-size:20px;letter-spacing:-.01em}
+.ss-head p{font-size:10px;letter-spacing:.1em;opacity:.4;margin-top:2px;font-family:'Kanit',sans-serif}
+.ss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px;background:var(--rule);flex:1;overflow-y:auto}
+.sc-card{
+  background:var(--card);padding:26px 22px;
+  cursor:pointer;transition:all .14s;border:2px solid transparent;
+  position:relative;overflow:hidden;
+}
+.sc-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--rule);transition:background .14s;
+}
+.sc-card:hover{background:var(--wh);border-color:var(--purple);z-index:1}
+.sc-card:hover::before{background:var(--purple)}
+.sc-card.sel{background:var(--wh);border-color:var(--green2)}
+.sc-card.sel::before{background:var(--green2)}
+.sc-num{
+  font-family:'Montserrat',sans-serif;font-weight:900;
+  font-size:64px;color:var(--rule);line-height:1;margin-bottom:6px;
+  display:block;transition:color .14s;letter-spacing:-.04em;
+}
+.sc-card:hover .sc-num{color:var(--purple)}
+.sc-card.sel .sc-num{color:var(--green2)}
+.sc-name{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;margin-bottom:2px;letter-spacing:-.01em}
+.sc-focus{font-size:9px;color:var(--purple);letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px;font-family:'Montserrat',sans-serif;font-weight:700}
+.sc-tgt{font-size:10px;color:var(--slate);line-height:1.5;margin-bottom:9px}
+.sc-cut{display:inline-block;background:var(--red);color:white;font-size:9px;padding:3px 9px;letter-spacing:.05em;font-family:'Montserrat',sans-serif;font-weight:700}
+.sc-cut.synth{background:var(--purple)}
+.sc-roles{margin-top:11px;display:flex;flex-wrap:wrap;gap:3px}
+.rtag{background:var(--bg2);font-size:8px;padding:3px 7px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);font-family:'Montserrat',sans-serif;font-weight:600}
+.done-badge{position:absolute;top:8px;right:10px;background:var(--green2);color:white;font-size:7px;letter-spacing:.1em;padding:2px 7px;text-transform:uppercase;font-family:'Montserrat',sans-serif;font-weight:700}
+.ss-foot{
+  background:var(--ink);padding:13px 32px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0;
+}
+.ss-slbl{color:rgba(255,255,255,.35);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.ss-sname{color:var(--lime);font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700}
+
+/* ── GAME LAYOUT ── */
+#game{flex-direction:row;background:var(--bg)}
+
+/* SIDEBAR */
+.sb{
+  width:280px;min-width:280px;background:var(--ink);color:white;
+  display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+  border-right:2px solid var(--purple);
+}
+.sb-logo{
+  padding:16px 18px 13px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(135deg,rgba(107,36,255,.2),transparent);
+}
+.sb-logo .lbl{font-size:8px;letter-spacing:.2em;text-transform:uppercase;opacity:.32;margin-bottom:2px;font-family:'Montserrat',sans-serif;font-weight:700}
+.sb-sname{font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;line-height:1.3;color:var(--lime)}
+
+/* Budget */
+.sb-bud{padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.bud-num{
+  font-family:'Montserrat',sans-serif;font-weight:900;
+  font-size:30px;line-height:1;transition:color .3s;color:white;
+  letter-spacing:-.02em;
+}
+.bud-rem{font-size:9px;opacity:.38;margin-top:2px;transition:all .3s;font-family:'Kanit',sans-serif}
+.bud-rem.met{opacity:.9;color:var(--lime)}
+.bud-rem.over{opacity:.9;color:#f88}
+.bud-bar-bg{height:4px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.bud-bar{height:100%;background:var(--green2);transition:width .4s,background .3s;min-width:0}
+.bud-bar.met{background:var(--lime)}
+.bud-bar.over{background:var(--red)}
+.bud-ns{
+  font-size:9px;color:var(--lime);line-height:1.5;margin-top:7px;opacity:.8;
+  font-family:'Kanit',sans-serif;font-weight:300;
+}
+
+/* Role tabs */
+.sb-roles{padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-lbl{font-size:8px;letter-spacing:.2em;text-transform:uppercase;opacity:.32;margin-bottom:7px;font-family:'Montserrat',sans-serif;font-weight:700}
+.rb{
+  display:block;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;
+  background:transparent;color:rgba(255,255,255,.45);border:1px solid transparent;
+  cursor:pointer;font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;transition:all .12s;
+}
+.rb:hover{background:rgba(107,36,255,.2);color:white;border-color:rgba(107,36,255,.4)}
+.rb.active{background:var(--purple);color:white;border-color:var(--purple-l)}
+
+/* Bundle */
+.sb-bundle{padding:12px 18px;flex:1;min-height:0;overflow-y:auto}
+.bun-empty{font-size:9px;opacity:.22;font-style:italic;font-family:'Kanit',sans-serif}
+.bi{
+  background:rgba(255,255,255,.05);padding:7px 9px;margin-bottom:2px;
+  font-size:9px;line-height:1.4;display:flex;gap:5px;align-items:flex-start;
+  border-left:2px solid rgba(107,36,255,.5);
+}
+.bi-n{flex:1;opacity:.85;font-family:'Kanit',sans-serif}
+.bi-c{flex-shrink:0;font-size:9px;font-family:'Montserrat',sans-serif;font-weight:700}
+.bi-c.neg{color:var(--lime)}
+.bi-c.pos{color:#f88}
+.bi-rm{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.2);font-size:13px;line-height:1;padding:0;flex-shrink:0}
+.bi-rm:hover{color:var(--red)}
+
+/* Timer */
+.sb-timer{padding:13px 18px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.td{
+  font-family:'Montserrat',sans-serif;font-weight:900;
+  font-size:44px;line-height:1;letter-spacing:-.02em;transition:color .3s;
+}
+.td.warn{color:var(--amber)}
+.td.crit{color:var(--red);animation:tb 1s step-end infinite}
+@keyframes tb{50%{opacity:.3}}
+.t-btns{display:flex;gap:4px;margin-top:7px}
+.t-btns button{
+  flex:1;padding:5px 0;font-family:'Montserrat',sans-serif;font-size:8px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  border:1px solid rgba(255,255,255,.15);background:transparent;color:white;transition:all .11s;
+}
+.t-btns button:hover{background:rgba(255,255,255,.08)}
+.t-btns button.go{border-color:var(--lime);color:var(--lime)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.ns-bar{
+  background:var(--green);color:white;
+  padding:9px 28px;font-size:11px;display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap;
+}
+.ns-lbl{font-size:8px;letter-spacing:.2em;text-transform:uppercase;opacity:.65;font-family:'Montserrat',sans-serif;font-weight:700}
+.ns-val{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:var(--pale)}
+.ns-sep{opacity:.3}
+
+/* Tabs */
+.tabs{
+  display:flex;background:var(--bg2);border-bottom:2px solid var(--rule);flex-shrink:0;
+  overflow-x:auto;
+}
+.tab{
+  padding:11px 18px;font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border:none;
+  background:transparent;color:var(--slate);border-bottom:3px solid transparent;
+  transition:all .12s;white-space:nowrap;flex-shrink:0;margin-bottom:-2px;
+}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+
+/* Tab panes */
+.tp{display:none;flex:1;overflow-y:auto;padding:24px 28px}
+.tp.active{display:block}
+
+/* ── ANALYST DASHBOARD PANE ── */
+#tp-analyst{display:none;padding:0}
+#tp-analyst.active{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.analyst-header{
+  background:var(--ink);color:white;
+  padding:16px 28px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-bottom:2px solid var(--purple);
+}
+.analyst-role-badge{
+  display:flex;align-items:center;gap:12px;
+}
+.arb-icon{
+  width:42px;height:42px;background:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Montserrat',sans-serif;font-weight:900;font-size:16px;color:white;
+  flex-shrink:0;
+}
+.arb-title{font-family:'Montserrat',sans-serif;font-weight:900;font-size:16px;color:var(--lime)}
+.arb-sub{font-size:10px;color:rgba(255,255,255,.45);font-family:'Kanit',sans-serif}
+.analyst-metrics{display:flex;gap:24px;flex-wrap:wrap}
+.am-item{text-align:right}
+.am-lbl{font-size:8px;letter-spacing:.15em;text-transform:uppercase;opacity:.4;font-family:'Montserrat',sans-serif;font-weight:700}
+.am-val{
+  font-family:'Montserrat',sans-serif;font-weight:900;font-size:22px;
+  line-height:1;letter-spacing:-.02em;color:var(--lime);
+}
+.am-val.bad{color:var(--red)}
+.am-val.warn{color:var(--amber)}
+.analyst-body{flex:1;overflow-y:auto;padding:20px 28px;display:flex;flex-direction:column;gap:20px}
+
+/* Chart cards */
+.chart-card{
+  background:var(--card);border:1px solid var(--rule);padding:0;
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+}
+.chart-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--purple)}
+.chart-title{
+  font-family:'Montserrat',sans-serif;font-weight:700;font-size:9px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--slate);
+  padding:7px 10px 5px;flex-shrink:0;
+}
+.chart-wrap{position:relative;flex:1;min-height:0}
+.chart-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+
+
+/* Lever action grid in analyst pane */
+.analyst-levers-title{
+  font-family:'Montserrat',sans-serif;font-weight:900;font-size:13px;
+  color:var(--ink);margin-bottom:10px;letter-spacing:-.01em;
+}
+.al-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.al-card{
+  background:var(--card);border:1px solid var(--rule);padding:12px 14px;
+  cursor:pointer;transition:all .13s;position:relative;overflow:hidden;
+}
+.al-card::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--rule);transition:background .13s;
+}
+.al-card:hover{border-color:var(--purple);background:var(--purple-faint)}
+.al-card:hover::after{background:var(--purple)}
+.al-card.sel{border-color:var(--green2);background:var(--green-faint)}
+.al-card.sel::after{background:var(--green2)}
+.al-card .al-name{font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;margin-bottom:3px}
+.al-card .al-impact{font-size:10px;color:var(--slate);font-family:'Kanit',sans-serif}
+.al-card .al-cost{
+  font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;
+  margin-top:6px;
+}
+.al-cost.neg{color:var(--green2)}
+.al-cost.pos{color:var(--red)}
+.al-sel-badge{
+  position:absolute;top:6px;right:8px;
+  background:var(--green2);color:white;font-size:7px;
+  letter-spacing:.1em;padding:2px 6px;text-transform:uppercase;
+  font-family:'Montserrat',sans-serif;font-weight:700;
+}
+
+/* Radar / Scoring panel */
+.score-panel{
+  background:var(--ink);color:white;padding:16px;
+  position:relative;overflow:hidden;
+}
+.score-panel::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 80% 50%,rgba(107,36,255,.2),transparent);
+}
+.score-panel-inner{position:relative;z-index:1}
+.sp-title{font-family:'Montserrat',sans-serif;font-weight:900;font-size:13px;color:var(--lime);margin-bottom:12px;letter-spacing:-.01em}
+.sp-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sp-m{background:rgba(107,36,255,.12);padding:6px 12px;border-right:1px solid rgba(255,255,255,.08)}
+.sp-m-lbl{font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:1px;font-family:'Montserrat',sans-serif;font-weight:700}
+.sp-m-val{font-family:'Montserrat',sans-serif;font-weight:900;font-size:15px;line-height:1;letter-spacing:-.02em;color:white}
+.sp-m-val.g{color:var(--lime)}
+.sp-m-val.b{color:var(--red)}
+.sp-m-val.w{color:var(--amber)}
+
+/* ── MY ROLE / ALL LEVERS ── */
+.rv-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;padding-bottom:18px;border-bottom:2px solid var(--rule)}
+.rv-badge{
+  width:54px;height:54px;flex-shrink:0;background:var(--purple);color:white;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Montserrat',sans-serif;font-size:18px;font-weight:900;
+}
+.rv-title{font-family:'Montserrat',sans-serif;font-weight:900;font-size:22px;margin-bottom:2px;letter-spacing:-.01em}
+.rv-sc{font-size:9px;color:var(--purple);letter-spacing:.12em;text-transform:uppercase;font-family:'Montserrat',sans-serif;font-weight:700}
+.bb{
+  background:var(--ink);color:white;padding:15px 18px;margin-bottom:16px;
+  border-left:3px solid var(--purple);
+}
+.bb-lbl{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:5px;display:block;font-family:'Montserrat',sans-serif;font-weight:700}
+.bb p{font-size:11px;line-height:1.7;opacity:.85;font-family:'Kanit',sans-serif}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.ic{background:var(--bg2);padding:12px 14px;border:1px solid var(--rule)}
+.ic-l{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);margin-bottom:2px;font-family:'Montserrat',sans-serif;font-weight:700}
+.ic-v{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;line-height:1.35}
+.ic-v.red{color:var(--red)}
+.ic-v.green{color:var(--green2)}
+.lv-lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);margin-bottom:9px;font-family:'Montserrat',sans-serif;font-weight:700}
+.lv{
+  border:1px solid var(--rule);padding:15px 16px;background:var(--card);
+  cursor:default;transition:all .13s;margin-bottom:8px;position:relative;overflow:hidden;
+}
+.lv::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--rule);transition:background .13s}
+.lv:hover{border-color:var(--purple)}
+.lv:hover::before{background:var(--purple)}
+.lv.inb{border-color:var(--purple);background:var(--purple-faint)}
+.lv.inb::before{background:var(--purple)}
+.lv.inb::after{
+  content:'✓ IN BUNDLE';position:absolute;top:7px;right:11px;
+  font-size:7px;letter-spacing:.1em;color:var(--purple);
+  font-family:'Montserrat',sans-serif;font-weight:700;
+}
+.lv-lnum{font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--slate);margin-bottom:4px;font-family:'Montserrat',sans-serif;font-weight:700}
+.lv-name{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;padding-right:80px;letter-spacing:-.01em}
+.lv-desc{font-size:10px;color:var(--slate);margin-bottom:9px;line-height:1.4;font-family:'Kanit',sans-serif}
+.lv-opts{display:flex;flex-wrap:wrap;gap:5px}
+.lo{
+  padding:5px 11px;font-size:9px;cursor:pointer;
+  border:1px solid var(--rule);background:var(--bg);transition:all .11s;
+  font-family:'Montserrat',sans-serif;font-weight:600;line-height:1.4;
+}
+.lo:hover{border-color:var(--purple);background:var(--purple-faint)}
+.lo.ch{border-color:var(--purple);background:var(--purple);color:white;font-weight:700}
+/* cost colouring — border tint only, never changes text */
+.lo.cn{border-color:var(--rule)}
+.lo.cp{border-color:var(--rule)}
+.lo.cz{border-color:var(--rule)}
+/* cost badge chip */
+.lo-badge{
+  display:inline-block;font-size:8px;font-family:'Montserrat',sans-serif;font-weight:700;
+  padding:1px 6px;border-radius:2px;white-space:nowrap;margin-right:4px;
+  background:var(--bg2);color:var(--slate);
+}
+.lo.cn .lo-badge{background:#d4edda;color:#0d4a1a}
+.lo.cp .lo-badge{background:#fde0e0;color:#7a1a1a}
+.lo.cz .lo-badge{background:var(--bg2);color:var(--slate)}
+.lo.ch .lo-badge{background:rgba(255,255,255,.2);color:white}
+.lv-single{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cp-pill{display:inline-block;font-size:9px;padding:2px 8px;margin-right:4px;font-family:'Montserrat',sans-serif;font-weight:700}
+.cp-neg{background:#d4edda;color:#0d4a1a}  /* SAVES = green */
+.cp-pos{background:#fde0e0;color:#7a1a1a}  /* COSTS = red */
+.cp-zer{background:var(--bg2);color:var(--slate)}
+
+/* ── FACILITATOR ── */
+.fac-sec{margin-bottom:22px}
+.fac-sec h3{font-family:'Montserrat',sans-serif;font-size:15px;font-weight:900;margin-bottom:9px;padding-bottom:7px;border-bottom:2px solid var(--rule);letter-spacing:-.01em}
+.fp{list-style:none}
+.fp li{padding:8px 12px;background:var(--bg2);margin-bottom:3px;font-size:10px;line-height:1.6;border-left:3px solid var(--purple);font-family:'Kanit',sans-serif}
+.fp li b{font-family:'Montserrat',sans-serif;font-weight:700}
+.frg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px}
+.frc{background:var(--bg2);border:1px solid var(--rule);padding:11px}
+.frc-r{font-size:8px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);margin-bottom:5px;font-family:'Montserrat',sans-serif;font-weight:700}
+.frc-l{font-size:9px;color:var(--slate);line-height:1.7;font-family:'Kanit',sans-serif}
+
+/* ── ANSWER KEY ── */
+.ak-tbl{width:100%;border-collapse:collapse;font-size:10px}
+.ak-tbl th{background:var(--ink);color:white;padding:7px 9px;text-align:left;font-size:8px;letter-spacing:.09em;text-transform:uppercase;font-family:'Montserrat',sans-serif;font-weight:700}
+.ak-tbl td{padding:7px 9px;border-bottom:1px solid var(--rule);font-family:'Kanit',sans-serif}
+.ak-tbl tr.aky td{background:var(--green-faint)}
+.ak-b{display:inline-block;font-size:8px;padding:2px 6px;font-family:'Montserrat',sans-serif;font-weight:700}
+.ak-b.y{background:var(--green2);color:white}
+.ak-b.n{background:var(--bg2);color:var(--slate)}
+
+/* ── TOTALS BAR ── */
+.tot-bar{
+  background:var(--ink);padding:12px 28px;
+  display:flex;gap:20px;align-items:center;flex-shrink:0;flex-wrap:wrap;
+  border-top:2px solid var(--purple);
+}
+.tot-i{display:flex;flex-direction:column}
+.tot-l{font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:1px;font-family:'Montserrat',sans-serif;font-weight:700}
+.tot-v{font-family:'Montserrat',sans-serif;font-weight:900;font-size:18px;line-height:1;letter-spacing:-.02em}
+.tot-v.g{color:var(--lime)}
+.tot-v.b{color:var(--red)}
+.tot-v.n{color:white}
+.tot-t{font-size:8px;color:rgba(255,255,255,.3);margin-top:1px;font-family:'Kanit',sans-serif}
+.res-met{background:var(--green2);color:white;padding:6px 14px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;align-self:center;font-family:'Montserrat',sans-serif;font-weight:700}
+.res-not{background:var(--red);color:white;padding:6px 14px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;align-self:center;font-family:'Montserrat',sans-serif;font-weight:700}
+
+/* ── DEBRIEF ── */
+.db-hero{
+  background:var(--ink);color:white;padding:48px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.db-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(107,36,255,.3),transparent);
+}
+.db-inner{position:relative;z-index:1}
+.db-eye{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);margin-bottom:14px;font-family:'Montserrat',sans-serif;font-weight:700}
+.db-title{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(28px,5vw,56px);margin-bottom:7px;letter-spacing:-.02em}
+.db-sub{opacity:.5;font-size:11px;font-family:'Kanit',sans-serif}
+.db-body{padding:36px 48px;max-width:860px;margin:0 auto}
+.db-q{margin-bottom:24px;padding:20px;background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--purple)}
+.db-q h3{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:900;margin-bottom:5px;letter-spacing:-.01em}
+.db-q p{font-size:11px;color:var(--slate);line-height:1.75;font-family:'Kanit',sans-serif}
+.db-acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:32px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--rule);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--purple)}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim-in{animation:fadeUp .25s ease forwards}
+
+/* S5 metrics */
+.s5-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.s5m{background:var(--bg2);border:1px solid var(--rule);padding:14px;border-top:3px solid var(--rule);transition:all .3s}
+.s5m.good{border-top-color:var(--green2);background:var(--green-faint)}
+.s5m.bad{border-top-color:var(--red);background:var(--red-faint)}
+.s5m-l{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);margin-bottom:3px;font-family:'Montserrat',sans-serif;font-weight:700}
+.s5m-v{font-family:'Montserrat',sans-serif;font-weight:900;font-size:22px;line-height:1;letter-spacing:-.02em}
+.s5m-v.g{color:var(--green2)}.s5m-v.b{color:var(--red)}
+.s5m-t{font-size:9px;color:var(--slate);margin-top:2px;font-family:'Kanit',sans-serif}
+
+@media(max-width:700px){
+  .sb{width:260px;min-width:0}
+  .tp{padding:16px 14px}
+  .chart-row{grid-template-columns:1fr}
+}
+
+/* ── SIDEBAR TOGGLE ── */
+.sb-pin-btn{
+  position:fixed;left:0;top:50%;transform:translateY(-50%);
+  z-index:150;background:var(--purple);color:white;border:none;
+  width:22px;height:44px;cursor:pointer;font-size:14px;
+  display:none;align-items:center;justify-content:center;
+  border-radius:0 6px 6px 0;transition:background .12s;
+  box-shadow:2px 0 8px rgba(0,0,0,.3);
+}
+.sb-pin-btn:hover{background:var(--purple-l)}
+.sb-close-btn{
+  background:none;border:none;color:rgba(255,255,255,.3);
+  font-size:14px;cursor:pointer;padding:2px 4px;line-height:1;
+  transition:color .12s;
+}
+.sb-close-btn:hover{color:rgba(255,255,255,.7)}
+#game{position:relative}
+.sb.hidden{display:none!important}
+.sb-pin-btn.visible{display:flex!important}
+@media(max-width:900px){
+  .sb-pin-btn{display:flex}
+  .sb-pin-btn.visible{display:flex}
+}
+
+/* ── ROLE DROPDOWN IN MY ROLE TAB ── */
+.role-select-wrap{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:18px;padding:10px 14px;
+  background:var(--bg2);border:1px solid var(--rule);
+}
+.role-select-wrap label{
+  font-size:8px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--slate);font-family:'Montserrat',sans-serif;font-weight:700;
+  white-space:nowrap;
+}
+.role-sel{
+  flex:1;padding:6px 10px;font-family:'Montserrat',sans-serif;
+  font-size:11px;font-weight:700;border:1px solid var(--purple);
+  background:var(--wh);color:var(--ink);cursor:pointer;
+  appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b24ff'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;
+}
+.role-sel:focus{outline:2px solid var(--purple);outline-offset:1px}
+
+/* ── ANALYST RUN MODEL BUTTON ── */
+.analyst-run-wrap{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 28px;background:var(--ink2);flex-shrink:0;
+  border-bottom:2px solid var(--purple);
+}
+.analyst-stale{
+  font-size:9px;color:var(--amber);font-family:'Kanit',sans-serif;
+  display:none;align-items:center;gap:5px;
+}
+.analyst-stale.show{display:flex}
+.analyst-stale::before{content:'●';font-size:7px;animation:pulse 1.5s ease-in-out infinite}
+
+/* ── FACILITATOR HINT BUTTON ── */
+.hint-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;font-family:'Montserrat',sans-serif;font-size:9px;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--amber-faint);color:var(--amber);
+  border:1px solid rgba(212,118,10,.35);cursor:pointer;transition:all .13s;
+}
+.hint-btn:hover{background:rgba(212,118,10,.15)}
+.hint-reveal{
+  background:rgba(212,118,10,.08);border:1px solid rgba(212,118,10,.25);
+  border-left:3px solid var(--amber);padding:12px 14px;margin-top:10px;
+  font-size:10px;line-height:1.7;color:var(--ink2);font-family:'Kanit',sans-serif;
+  display:none;animation:fadeUp .2s ease forwards;
+}
+.hint-reveal.show{display:block}
+
+/* ── ANALYSIS HISTORY MODAL ── */
+.hist-modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.75);display:none;
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.hist-modal-overlay.show{display:flex}
+.hist-modal{
+  background:var(--card);max-width:680px;width:92%;max-height:85vh;
+  display:flex;flex-direction:column;
+  border:1px solid var(--rule);border-top:3px solid var(--purple);
+  animation:fadeUp .22s ease forwards;
+}
+.hist-modal-head{
+  background:var(--ink);color:white;padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.hist-modal-head h3{font-family:'Montserrat',sans-serif;font-weight:900;font-size:15px;letter-spacing:-.01em}
+.hist-modal-body{overflow-y:auto;padding:20px;flex:1}
+.ha-item{
+  border:1px solid var(--rule);border-left:3px solid var(--purple);
+  padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .13s;
+}
+.ha-item:hover{border-left-color:var(--lime);background:var(--bg)}
+.ha-ts{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);margin-bottom:4px;font-family:'Montserrat',sans-serif;font-weight:700}
+.ha-sc{font-family:'Montserrat',sans-serif;font-weight:900;font-size:13px;margin-bottom:4px}
+.ha-result{font-size:10px;color:var(--green2);font-family:'Kanit',sans-serif;margin-bottom:8px}
+.ha-levers{display:flex;flex-wrap:wrap;gap:4px}
+.ha-lv{font-size:8px;background:var(--bg2);padding:2px 7px;color:var(--slate);font-family:'Montserrat',sans-serif;font-weight:600;letter-spacing:.05em}
+
+/* ── INLINE STATUS CARD (replaces bottom bar) ── */
+.status-card{
+  background:var(--ink);border:1px solid rgba(255,255,255,.06);
+  border-left:3px solid var(--purple);padding:12px 16px;
+  margin-top:16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;
+}
+.status-card.met{border-left-color:var(--green2)}
+.sc-item{display:flex;flex-direction:column}
+.sc-lbl{font-size:7px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.45);font-family:'Montserrat',sans-serif;font-weight:700;margin-bottom:1px}
+.sc-val{font-family:'Montserrat',sans-serif;font-weight:900;font-size:15px;letter-spacing:-.01em;line-height:1;color:white}
+.sc-val.g{color:var(--lime)}.sc-val.b{color:#f88}.sc-val.n{color:white}
+.sc-targ{font-size:8px;color:rgba(255,255,255,.35);margin-top:1px;font-family:'Kanit',sans-serif}
+.sc-badge{padding:5px 12px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-family:'Montserrat',sans-serif;font-weight:700;align-self:center}
+.sc-badge.met{background:var(--green2);color:white}
+.sc-badge.not{background:rgba(204,34,51,.3);color:#faa;border:1px solid rgba(204,34,51,.4)}
+
+/* ── ROUND PROGRESS TRACKER ── */
+.round-tracker{
+  display:flex;align-items:center;gap:0;padding:0 18px;
+  border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;
+  background:rgba(0,0,0,.15);
+}
+.rt-step{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:8px 4px;cursor:pointer;transition:all .14s;
+  position:relative;
+}
+.rt-step+.rt-step::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:1px;height:24px;background:rgba(255,255,255,.08);
+}
+.rt-dot{
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Montserrat',sans-serif;font-size:8px;font-weight:900;
+  color:rgba(255,255,255,.3);margin-bottom:3px;transition:all .14s;
+}
+.rt-step.done .rt-dot{background:var(--green2);border-color:var(--green2);color:white}
+.rt-step.current .rt-dot{background:var(--purple);border-color:var(--purple-l);color:white;box-shadow:0 0 0 3px rgba(107,36,255,.3)}
+.rt-step:hover .rt-dot{border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.6)}
+.rt-lbl{font-size:7px;letter-spacing:.06em;text-align:center;color:rgba(255,255,255,.25);font-family:'Montserrat',sans-serif;font-weight:700;text-transform:uppercase;line-height:1.2;max-width:40px}
+.rt-step.done .rt-lbl{color:var(--green2)}
+.rt-step.current .rt-lbl{color:rgba(255,255,255,.7)}
+
+/* ── PERF DELTA IN SIDEBAR ── */
+.bud-perf{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:8px;padding-top:8px;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.bud-perf-lbl{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);font-family:'Montserrat',sans-serif;font-weight:700}
+.bud-perf-val{font-family:'Montserrat',sans-serif;font-weight:900;font-size:14px;letter-spacing:-.01em}
+.bud-perf-val.good{color:var(--lime)}
+.bud-perf-val.bad{color:#f88}
+.bud-perf-val.neutral{color:rgba(255,255,255,.5)}
+
+/* ── TRADE-OFF WARNING ── */
+.tradeoff-warn{
+  background:rgba(212,118,10,.1);border:1px solid rgba(212,118,10,.3);
+  border-left:3px solid var(--amber);
+  padding:7px 10px;margin-top:8px;
+  font-size:9px;line-height:1.5;color:var(--ink2);
+  font-family:'Kanit',sans-serif;display:none;
+  animation:fadeUp .2s ease forwards;
+}
+.tradeoff-warn.show{display:block}
+.synergy-note{
+  background:rgba(21,157,78,.08);border:1px solid rgba(21,157,78,.2);
+  border-left:3px solid var(--green2);
+  padding:7px 10px;margin-top:8px;
+  font-size:9px;line-height:1.5;color:var(--ink2);
+  font-family:'Kanit',sans-serif;display:none;
+  animation:fadeUp .2s ease forwards;
+}
+.synergy-note.show{display:block}
+
+/* ── DEPENDENCY ALERT ── */
+.dep-alert{
+  background:rgba(204,34,51,.12);border:1px solid rgba(204,34,51,.3);
+  border-left:3px solid var(--red);
+  padding:8px 10px;margin:10px 0;font-size:9px;line-height:1.5;
+  font-family:'Kanit',sans-serif;color:rgba(255,255,255,.8);display:none;
+}
+.dep-alert.show{display:block}
+.dep-alert strong{color:#f88;font-family:'Montserrat',sans-serif;font-weight:700}
+
+/* ── BUNDLE CLEAR BUTTON ── */
+.bundle-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.bundle-clear{background:none;border:none;cursor:pointer;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.25);font-family:'Montserrat',sans-serif;font-weight:700;padding:2px 0;transition:color .12s}
+.bundle-clear:hover{color:var(--red)}
+
+/* ── RESCUE MODAL ── */
+.rescue-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.85);
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.rescue-overlay.show{display:flex}
+.rescue-modal{
+  background:var(--ink);max-width:520px;width:90%;
+  padding:40px;text-align:center;position:relative;
+  border:2px solid var(--green2);
+  animation:rescueIn .4s cubic-bezier(.175,.885,.32,1.275) forwards;
+}
+@keyframes rescueIn{from{opacity:0;transform:scale(.88) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.rescue-modal::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(21,157,78,.15),transparent);
+  pointer-events:none;
+}
+.rescue-icon{font-size:52px;margin-bottom:12px;animation:bounce .6s ease .3s both}
+@keyframes bounce{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.rescue-title{font-family:'Montserrat',sans-serif;font-weight:900;font-size:28px;color:var(--lime);margin-bottom:6px;letter-spacing:-.02em}
+.rescue-sub{font-family:'Kanit',sans-serif;font-size:12px;color:rgba(255,255,255,.6);margin-bottom:20px;line-height:1.6}
+.rescue-stats{display:flex;gap:16px;justify-content:center;margin-bottom:28px;flex-wrap:wrap}
+.rs-stat{background:rgba(255,255,255,.06);padding:10px 18px;}
+.rs-stat .rsn{font-family:'Montserrat',sans-serif;font-weight:900;font-size:22px;color:var(--lime);line-height:1}
+.rs-stat .rsl{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-top:2px}
+.rescue-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ── ROUND SUMMARY HISTORY ── */
+.history-panel{
+  padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07);
+  max-height:160px;overflow-y:auto;
+}
+.hist-empty{font-size:8px;opacity:.2;font-style:italic;font-family:'Kanit',sans-serif}
+.hist-item{
+  background:rgba(255,255,255,.04);padding:6px 8px;margin-bottom:3px;
+  border-left:2px solid var(--green2);
+}
+.hist-sc{font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);font-family:'Montserrat',sans-serif;font-weight:700}
+.hist-bundle{font-size:8px;color:rgba(255,255,255,.45);font-family:'Kanit',sans-serif;margin-top:2px;line-height:1.4}
+
+/* ── TIMER EXPIRED FLASH ── */
+@keyframes timerFlash{0%,100%{background:transparent}50%{background:rgba(204,34,51,.2)}}
+.sb-timer.expired{animation:timerFlash 1s ease 3}
+
+/* ── TRADE-OFF TAGS ON LEVER OPTIONS ── */
+.lo-warn{
+  display:inline-block;font-size:7px;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(212,118,10,.15);color:var(--amber);border:1px solid rgba(212,118,10,.3);
+  padding:1px 5px;margin-left:4px;font-family:'Montserrat',sans-serif;font-weight:700;vertical-align:middle;
+}
+.lo-good{
+  display:inline-block;font-size:7px;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(21,157,78,.12);color:var(--green2);border:1px solid rgba(21,157,78,.25);
+  padding:1px 5px;margin-left:4px;font-family:'Montserrat',sans-serif;font-weight:700;vertical-align:middle;
+}
+
+/* ── LEVER OPTION PERFORMANCE NOTE ── */
+.lv-opt-wrap{display:flex;flex-direction:column;gap:3px;margin-bottom:5px}
+.lv-opts-block{flex-direction:column;gap:0}
+.lv-opt-note{
+  font-size:9px;color:var(--slate);font-family:'Kanit',sans-serif;
+  font-style:italic;line-height:1.4;padding:2px 4px;
+}
+.lv-opt-note-single{margin-top:5px;padding:0}
+
+
+
+/* ── SCENARIO NAV NEXT BUTTON IN TOTALS ── */
+.next-sc-btn{
+  margin-left:auto;
+  display:none;
+}
+.next-sc-btn.show{display:flex}
+
+</style>
+</head>
+<body>
+
+<!-- ═══ WELCOME ═══ -->
+<div id="welcome" class="screen active">
+  <div class="wc-bg"></div>
+  <div class="wc-grid"></div>
+  <div class="wc-inner">
+    <div class="wc-top">
+      <div class="wc-badge">● Module 5 · IDP Training Activity</div>
+      <h1 class="wc-title">
+        <span class="block">Simulation</span>
+        <span class="block accent">IDP Charrette</span>
+      </h1>
+      <p class="wc-sub">A live decision simulation for high-performance building design teams. Protect the North Star. Rescue the design. Don't let the budget win.</p>
+      <div class="wc-stats">
+        <div class="wc-stat"><div class="n">5</div><div class="l">Scenarios</div></div>
+        <div class="wc-stat"><div class="n">5</div><div class="l">Roles</div></div>
+        <div class="wc-stat"><div class="n">90</div><div class="l">Minutes</div></div>
+      </div>
+      <div class="wc-btns">
+        <button class="btn btn-lime btn-lg" onclick="goScenarios()">▶ Start Simulation</button>
+        <button class="btn btn-ghost" onclick="showScreen('debrief')">Debrief Questions</button>
+      </div>
+      <div style="margin-top:28px;max-width:480px;padding:14px 18px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)">
+        <div style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px">⚠ Disclosure</div>
+        <div style="font-family:'Kanit',sans-serif;font-size:11px;color:rgba(255,255,255,.45);line-height:1.6">This tool is for <strong style="color:rgba(255,255,255,.65)">educational purposes only</strong>. All projects, scenarios, figures, and characters depicted are entirely fictitious. Any resemblance to actual projects, persons, or organizations is coincidental. Cost and performance data are illustrative and should not be used for real project decision-making.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENARIO SELECT ═══ -->
+<div id="scenario-select" class="screen">
+  <div class="ss-head">
+    <div>
+      <h2>Choose a Scenario</h2>
+      <p>Each scenario has unique roles, levers, targets, and an analyst dashboard</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('welcome')">← Home</button>
+    </div>
+  </div>
+  <div class="ss-grid" id="ssGrid"></div>
+  <div class="ss-foot">
+    <div>
+      <div class="ss-slbl">Selected</div>
+      <div class="ss-sname" id="ssSelName">— none selected —</div>
+    </div>
+    <button class="btn btn-lime" id="ssLaunchBtn" onclick="launchScenario()" disabled>Launch →</button>
+  </div>
+</div>
+
+<!-- ═══ GAME ═══ -->
+<div id="game" class="screen">
+  <!-- Sidebar toggle button (mobile + desktop) -->
+  <button class="sb-pin-btn" id="sbPinBtn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+
+  <!-- Sidebar -->
+  <div class="sb" id="sidebar">
+    <div class="sb-logo">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="lbl">Scenario</div>
+          <div class="sb-sname" id="sbName">—</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <button class="sb-close-btn" onclick="toggleSidebar()" title="Hide sidebar">✕</button>
+          
+        </div>
+      </div>
+    </div>
+    <div class="round-tracker" id="roundTracker"></div>
+    <div class="sb-bud">
+      <div class="lbl">Budget Cut Progress</div>
+      <div class="bud-num" id="budNum">$0</div>
+      <div class="bud-rem" id="budRem">—</div>
+      <div class="bud-bar-bg"><div class="bud-bar" id="budBar" style="width:0%"></div></div>
+      <div class="bud-perf"><span class="bud-perf-lbl" id="perfDeltaLbl">Performance</span><span class="bud-perf-val neutral" id="perfDeltaVal">—</span></div>
+      <div class="bud-ns" id="sbNS"></div>
+      <div class="dep-alert" id="depAlert"><strong>⚠ Dependency Alert</strong><br><span id="depMsg">—</span></div>
+    </div>
+    <div class="sb-bundle">
+      <div class="bundle-header"><div class="lbl">Bundle</div><button class="bundle-clear" onclick="clearBundle()">Clear All</button></div>
+      <div id="bundleList"><div class="bun-empty">No levers selected yet</div></div>
+    </div>
+    <div class="history-panel">
+      <div class="lbl" style="margin-bottom:6px">Analysis History</div>
+      <div id="historyList"><div class="hist-empty">No analyses run yet</div></div>
+    </div>
+    <div class="sb-timer">
+      <div class="lbl">Timer</div>
+      <div class="td" id="timerDig">15:00</div>
+      <div class="t-btns">
+        <button id="tToggle" onclick="toggleTimer()" class="go">Start</button>
+        <button onclick="resetTimer()">Reset</button>
+        <button onclick="goScenarios()">⟵ Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="ns-bar">
+      <span class="ns-lbl">North Star</span>
+      <span class="ns-val" id="nsVal">—</span>
+      <span class="ns-sep">|</span>
+      <span class="ns-lbl">Target</span>
+      <span class="ns-val" id="nsBud">—</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="t0" onclick="switchTab(0,this)">My Role</button>
+      <button class="tab" id="t1" onclick="switchTab(1,this)">All Levers</button>
+      <button class="tab" id="t2" onclick="switchTab(2,this)">📊 Analyst</button>
+      <button class="tab" id="t4" onclick="switchTab(3,this)">Answer Key</button>
+    </div>
+    <div id="tp0" class="tp active"></div>
+    <div id="tp1" class="tp"></div>
+    <div id="tp-analyst" class="tp"></div>
+    <div id="tp4" class="tp"></div>
+  </div>
+</div>
+
+<!-- ═══ ANALYSIS HISTORY MODAL ═══ -->
+<div class="hist-modal-overlay" id="histModalOverlay">
+  <div class="hist-modal">
+    <div class="hist-modal-head">
+      <h3>📋 Analysis History</h3>
+      <button class="sb-close-btn" style="font-size:18px" onclick="closeHistModal()">✕</button>
+    </div>
+    <div class="hist-modal-body" id="histModalBody">
+      <p style="font-size:10px;color:var(--slate);font-family:Kanit,sans-serif">No analyses run yet. Click "Run Model" in the Analyst Dashboard to record a snapshot.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RESCUE MODAL ═══ -->
+<div class="rescue-overlay" id="rescueOverlay">
+  <div class="rescue-modal">
+    <div class="rescue-icon" id="rescueIcon">🏆</div>
+    <div class="rescue-title" id="rescueTitle">Design Rescued!</div>
+    <div class="rescue-sub" id="rescueSub">The team protected the North Star and met the budget target.</div>
+    <div class="rescue-stats" id="rescueStats"></div>
+    <div class="rescue-btns">
+      <button class="btn btn-lime" id="rescueNextBtn" onclick="goNextScenario()">Next Scenario →</button>
+      <button class="btn btn-ghost" onclick="closeRescue()">Keep Editing</button>
+      <button class="btn btn-ink btn-sm" onclick="showScreen('debrief')">Debrief Questions</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TIMER EXPIRED OVERLAY ═══ -->
+<div class="rescue-overlay" id="timerOverlay">
+  <div class="rescue-modal" style="border-color:var(--amber)">
+    <div class="rescue-icon">⏱</div>
+    <div class="rescue-title" style="color:var(--amber)">Time's Up!</div>
+    <div class="rescue-sub">The 15-minute charrette round has ended. Finalise your bundle and tally results.</div>
+    <div class="rescue-btns">
+      <button class="btn btn-lime" onclick="closeTimerAlert()">See Results</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DEBRIEF ═══ -->
+<div id="debrief" class="screen">
+  <div class="db-hero">
+    <div class="db-inner">
+      <div class="db-eye">Activity Debrief</div>
+      <h2 class="db-title">Reflect &amp; Discuss</h2>
+      <p class="db-sub">Use these questions to guide your team's reflection after the simulation</p>
+    </div>
+  </div>
+  <div class="db-body">
+    <div class="db-q"><h3>01 — Protecting the North Star</h3><p>What strategies helped you protect the North Star target while cutting costs? Were there moments where the North Star was in direct conflict with the budget target?</p></div>
+    <div class="db-q"><h3>02 — Decision Difficulty</h3><p>What made the decisions difficult? Were there levers that seemed like easy savings but carried hidden performance trade-offs? How did your team navigate disagreement?</p></div>
+    <div class="db-q"><h3>03 — Systems Thinking</h3><p>When did thinking in systems help most? Were there moments where a decision by one discipline directly affected another role's options or performance targets?</p></div>
+    <div class="db-q"><h3>04 — Facilitation Tactics</h3><p>What facilitation tactics worked well? What prompts helped the group think in "bundles" rather than single big cuts? What would you do differently?</p></div>
+    <div class="db-q"><h3>05 — Real-World Connection</h3><p>How would this budget conversation normally happen on a real project? What would an Integrative Design Process change about how those decisions are made?</p></div>
+    <div class="db-q"><h3>06 — Rescue vs. Value Engineering</h3><p>Reflect on the difference between "rescuing" a design and traditional value engineering. What does an IDP mindset make possible that a siloed process does not?</p></div>
+    <div class="db-acts">
+      <button class="btn btn-purple" onclick="goScenarios()">← Back to Scenarios</button>
+      <button class="btn btn-ink" onclick="showScreen('welcome')">Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const SC = [
+  {
+    id:'s1', num:'01', name:'The Halifax MURB', focus:'TEDI · Energy Performance',
+    tgt:'TEDI < 30 kWh/m²/yr — cut $500k',
+    budCut:500000,
+    perfLbl:'TEDI', perfBase:45, perfTarget:30, perfUnit:'kWh/m²/yr', perfDir:'lower',
+    ns:'TEDI < 30 kWh/m²/year (Future-Ready Standard)',
+    brief:'Mechanical costs have spiked. Cut $600k from the envelope/HVAC budget without losing the TEDI target. TEDI < 30 kWh/m²/yr is required for Future-Ready building standards.',
+    analystRole:'Energy Modeller',
+    analystIcon:'EM',
+    analystDesc:'Model the thermal energy demand impacts of each design decision. Track how envelope, HVAC, and ventilation choices interact to affect the building\'s TEDI. Aim for < 30 kWh/m²/yr.',
+    roles:['Architect','MEP Engineer','Energy Modeller','Owner','Facilitator'],
+    levers:[
+      {role:'Architect',lev:1,name:'WWR Reduction',desc:'Reduce Window-to-Wall Ratio 40%→25%',opts:[{lbl:'Reduce WWR to 25%',capex:-150000,perf:-5}]},
+      {role:'Architect',lev:2,name:'Insulation',desc:'Select insulation spec',opts:[{lbl:'R-40 (20 outboard+20 cavity)',capex:80000,perf:-8},{lbl:'R-20 (cavity only)',capex:-100000,perf:2}]},
+      {role:'Architect',lev:3,name:'Balconies',desc:'Thermal break for balconies',opts:[{lbl:'Baseline (no thermal break)',capex:-60000,perf:3},{lbl:'Thermally Broken',capex:40000,perf:-3}]},
+      {role:'MEP Engineer',lev:1,name:'Heating System',desc:'Primary heating strategy',opts:[{lbl:'Central ASHP',capex:120000,perf:0},{lbl:'Electric Baseboard',capex:-200000,perf:0}]},
+      {role:'MEP Engineer',lev:2,name:'Solar PV',desc:'Renewable energy addition',opts:[{lbl:'Add 50 kW Solar Array',capex:100000,perf:0}]},
+      {role:'MEP Engineer',lev:3,name:'DHW System',desc:'Domestic hot water heating',opts:[{lbl:'Heat Pump Water Heaters',capex:30000,perf:0}]},
+      {role:'Energy Modeller',lev:1,name:'Air Tightness',desc:'Envelope airtightness target',opts:[{lbl:'0.6 ACH (tight)',capex:50000,perf:-8},{lbl:'1.5 ACH (baseline)',capex:-50000,perf:2}]},
+      {role:'Energy Modeller',lev:2,name:'ERV Efficiency',desc:'Energy Recovery Ventilator',opts:[{lbl:'85% efficiency',capex:30000,perf:-4},{lbl:'75% efficiency',capex:-20000,perf:-2}]},
+      {role:'Energy Modeller',lev:3,name:'Demand Control Vent.',desc:'Occupancy-based ventilation',opts:[{lbl:'Add DCV',capex:-10000,perf:-3}]},
+      {role:'Owner',lev:1,name:'Op-Ex Reserve',desc:'5-year operational reserve',opts:[{lbl:'Reduce 5-yr reserve',capex:-100000,perf:0}]},
+      {role:'Owner',lev:2,name:'Tenant Specs',desc:'Interior finish quality',opts:[{lbl:'Reduce finish quality',capex:-50000,perf:0}]},
+      {role:'Owner',lev:3,name:'Maintenance Contract',desc:'Building maintenance approach',opts:[{lbl:'Outsource contract',capex:-20000,perf:0}]},
+    ],
+    akIdx:[0,1,2,3,6,7,8,9,10,11],
+    akOpts:{0:0,1:1,2:0,3:1,6:0,7:0,8:0,9:0,10:0,11:0},
+    perfResult:'Revised TEDI: 30 kWh/m²/yr ✓',
+    chartType:'tedi',
+    radarLabels:['Envelope','HVAC Loads','Ventilation','Solar Gains','Internal Loads'],
+    radarBase:[70,60,55,50,45],
+  },
+  {
+    id:'s2', num:'02', name:'Dartmouth Mix-Use', focus:'Embodied Carbon · Low Carbon',
+    tgt:'Lowest embodied carbon — base 750 kgCO2e/m², cut $1M',
+    budCut:1000000,
+    perfLbl:'Embodied Carbon', perfBase:750, perfTarget:400, perfUnit:'kgCO2e/m²', perfDir:'lower',
+    ns:'Lowest Embodied Carbon — Base 750 kgCO2e/m²',
+    brief:'Structural steel prices have surged. Pivot materials (Mass Timber vs Low-Carbon Steel vs Concrete) while cutting $1M. Every material decision carries embodied carbon implications.',
+    analystRole:'LCA Modeller',
+    analystIcon:'LCA',
+    analystDesc:'Quantify the life cycle embodied carbon of each material and system decision. Track how structural, cladding, insulation, and finish choices shift the project\'s kgCO2e/m².',
+    roles:['Structural','LCA Modeller','Architect','Owner','Facilitator'],
+    levers:[
+      {role:'Structural',lev:1,name:'Structural Material',desc:'Primary structural system',opts:[{lbl:'Mass Timber Frame',capex:400000,perf:-300},{lbl:'Low-Carbon Steel',capex:-50000,perf:-50}]},
+      {role:'Structural',lev:2,name:'Structural Grid',desc:'Bay spacing',opts:[{lbl:'Reduce grid 30ft→20ft',capex:-80000,perf:-20}]},
+      {role:'Structural',lev:3,name:'Foundation',desc:'Foundation concrete spec',opts:[{lbl:'CarbonCure Concrete',capex:10000,perf:-30}]},
+      {role:'LCA Modeller',lev:1,name:'Concrete Mix',desc:'Supplementary cementitious materials',opts:[{lbl:'20% Flyash content',capex:-20000,perf:-40}]},
+      {role:'LCA Modeller',lev:2,name:'Carbon Offsets',desc:'Verified carbon offset purchase',opts:[{lbl:'Purchase Verified Carbon Offsets',capex:40000,perf:-100}]},
+      {role:'LCA Modeller',lev:3,name:'LCA Tool',desc:'Life cycle assessment software',opts:[{lbl:'LCA Software & Analysis',capex:10000,perf:0}]},
+      {role:'Architect',lev:1,name:'Cladding',desc:'Exterior cladding (baseline: aluminum)',opts:[{lbl:'Natural Wood/Cedar Siding',capex:-40000,perf:-100}]},
+      {role:'Architect',lev:2,name:'Insulation Type',desc:'Insulation material',opts:[{lbl:'Mineral Wool',capex:30000,perf:-30},{lbl:'XPS Foam',capex:-20000,perf:20}]},
+      {role:'Architect',lev:3,name:'Floor Finishes',desc:'Interior floor finish',opts:[{lbl:'Exposed Concrete (no finish)',capex:-60000,perf:-15}]},
+      {role:'Owner',lev:1,name:'Parking',desc:'Parking structure decision',opts:[{lbl:'Eliminate Underground Parking',capex:-700000,perf:-150}]},
+      {role:'Owner',lev:2,name:'ESG Financing',desc:'Green bond instrument',opts:[{lbl:'ESG-Linked Financing Discount',capex:-200000,perf:0}]},
+      {role:'Owner',lev:3,name:'Carbon Certification',desc:'Branding via certification',opts:[{lbl:'Carbon-Neutral Certification',capex:15000,perf:0}]},
+    ],
+    akIdx:[0,1,2,3,4,6,8,9,10],
+    akOpts:{0:1,1:0,2:0,3:0,4:0,6:0,8:0,9:0,10:0},
+    perfResult:'Revised Embodied Carbon: 245 kgCO2e/m² ✓',
+    chartType:'carbon',
+    radarLabels:['Structure','Envelope','Finishes','MEP','Site'],
+    radarBase:[80,65,55,45,40],
+  },
+  {
+    id:'s3', num:'03', name:'HRM Affordable Housing', focus:'CMHC MLI Select · Coverage Ratio',
+    tgt:'Achieve 100 CMHC Points to unlock MLI Select & maximize Coverage Ratio',
+    budCut:0,
+    perfLbl:'Coverage Ratio', perfBase:1.1575, perfTarget:1.254, perfUnit:'', perfDir:'higher',
+    ns:'CMHC MLI Select — 100 Points + Maximize Coverage Ratio',
+    brief:'A developer wants to maximize the number of affordable units without spending more money. Hitting 100 CMHC points unlocks MLI Select: a 50-year amortization at a lower insurance rate — but the CapEx is rolled into the mortgage. The goal is to reach 100 points at the lowest possible CapEx to keep the debt coverage ratio as high as possible. Baseline: 1.1575. Target: 1.254.',
+    analystRole:'Energy Modeller',
+    analystIcon:'EM',
+    analystDesc:'Track how each CMHC tier affects both the points score and the debt coverage ratio. Hitting 100pts unlocks 50-year amortization — but CapEx is financed into the mortgage. Minimize CapEx while maximizing coverage ratio. Baseline: 1.1575 → Target: 1.254.',
+    roles:['CMHC Energy (Energy Modeller & MEP)','CMHC Accessibility (Architect & Builder)','CMHC Affordability (Developer/Owner)','Facilitator'],
+    isS3Tiered:true,
+    // S3 lever custom fields: s3pts=CMHC points, s3energy=annual energy cost, s3revenue=annual revenue
+    levers:[
+      {role:'CMHC Energy (Energy Modeller & MEP)',lev:1,name:'Energy 1',desc:'25% Better than NECB 2020',opts:[{lbl:'1 — 25% Better than NECB 2020',capex:100000,perf:0,s3pts:20,s3energy:14250,note:'Saves $4,750/yr in energy costs'}]},
+      {role:'CMHC Energy (Energy Modeller & MEP)',lev:2,name:'Energy 2',desc:'50% Better than NECB 2020',opts:[{lbl:'2 — 50% Better than NECB 2020',capex:250000,perf:0,s3pts:35,s3energy:9500,note:'Saves $9,500/yr in energy costs'}]},
+      {role:'CMHC Energy (Energy Modeller & MEP)',lev:3,name:'Energy 3',desc:'60% Better than NECB 2020',opts:[{lbl:'3 — 60% Better than NECB 2020',capex:350000,perf:0,s3pts:50,s3energy:7600,note:'Saves $11,400/yr in energy costs'}]},
+      {role:'CMHC Accessibility (Architect & Builder)',lev:1,name:'Accessibility 1',desc:'Choose one Level 1 accessibility path',opts:[{lbl:'1a — 15% Universal Design',capex:50000,perf:0,s3pts:20,note:'Lower cost, same 20 pts'},{lbl:'1b — Rick Hansen (60–79% Score)',capex:75000,perf:0,s3pts:20,note:'Higher cost, same 20 pts'}]},
+      {role:'CMHC Accessibility (Architect & Builder)',lev:2,name:'Accessibility 2',desc:'Choose one Level 2 accessibility path',opts:[{lbl:'2a — 100% Universal Design',capex:195000,perf:0,s3pts:30,note:'High CapEx — hurts coverage ratio'},{lbl:'2b — Rick Hansen (80%+ Score)',capex:240000,perf:0,s3pts:30,note:'Highest CapEx option'}]},
+      {role:'CMHC Affordability (Developer/Owner)',lev:1,name:'Affordability 1',desc:'10% of units at affordable rent',opts:[{lbl:'1 — 10% of units at max 30% MRI',capex:0,perf:0,s3pts:50,s3revenue:210996,note:'Revenue: $210,996/yr — 1 affordable unit'}]},
+      {role:'CMHC Affordability (Developer/Owner)',lev:2,name:'Affordability 2',desc:'15% of units at affordable rent',opts:[{lbl:'2 — 15% of units at max 30% MRI',capex:0,perf:0,s3pts:70,s3revenue:204192,note:'Revenue: $204,192/yr — 2 affordable units'}]},
+      {role:'CMHC Affordability (Developer/Owner)',lev:3,name:'Affordability 3',desc:'25% of units at affordable rent',opts:[{lbl:'3 — 25% of units at max 30% MRI',capex:0,perf:0,s3pts:100,s3revenue:197388,note:'Revenue: $197,388/yr — 3 affordable units'}]},
+    ],
+    akIdx:[1,3,5],
+    akOpts:{1:0,3:0,5:0},
+    perfResult:'Coverage Ratio: 1.254 ✓ | 105 CMHC Points | MLI Select — 50-yr amortization unlocked',
+    chartType:'cmhc',
+    radarLabels:['Energy','Accessibility','Affordability','Coverage Ratio','Cost Efficiency'],
+    radarBase:[20,20,20,60,50],
+  },
+  {
+    id:'s4', num:'04', name:'South Shore Community Centre', focus:'Resilience · Passive Survivability',
+    tgt:'72-hr passive survivability (base: 12hrs) — cut $100k',
+    budCut:100000,
+    perfLbl:'Survivability', perfBase:12, perfTarget:72, perfUnit:'hrs', perfDir:'higher',
+    ns:'72-Hour Passive Survivability — Post-Disaster Refuge',
+    brief:'Insurance premiums for coastal builds have risen. Cut $100k while ensuring 72-hour passive survivability. The building must function as a post-disaster community refuge.',
+    analystRole:'Risk Assessment Analyst',
+    analystIcon:'RA',
+    analystDesc:'Model the resilience risk profile of each design decision. Track how structural, mechanical, envelope, and operational choices affect the building\'s hours of passive survivability and overall risk posture.',
+    roles:['Risk Assessment Analyst','Architect','MEP Engineer','Owner','Facilitator'],
+    levers:[
+      {role:'Risk Assessment Analyst',lev:1,name:'Flood Elevation',desc:'Lift building above flood line',opts:[{lbl:'Lift 3ft above flood line',capex:90000,perf:24,note:'Increases survivability by 24 hours'}]},
+      {role:'Risk Assessment Analyst',lev:2,name:'Insurance Deductible',desc:'Risk transfer via higher deductible',opts:[{lbl:'Higher Insurance Deductible',capex:-60000,perf:0,note:'Financial risk if disaster hits'}]},
+      {role:'Risk Assessment Analyst',lev:3,name:'RELi Certification',desc:'Resilience certification',opts:[{lbl:'Pursue RELi Certification',capex:25000,perf:0,note:'Marketable proof of resilience'}]},
+      {role:'Architect',lev:1,name:'Hurricane Glazing',desc:'Hurricane-resistant glazing',opts:[{lbl:'Hurricane Impact Glass',capex:120000,perf:12,note:'Survives Cat 4 hurricane winds'}]},
+      {role:'Architect',lev:2,name:'Passive Cooling',desc:'Natural ventilation strategy',opts:[{lbl:'Operable High-Low Vents',capex:-30000,perf:8,note:'Maintains 24°C without power'}]},
+      {role:'Architect',lev:3,name:'Cladding',desc:'Fire-resistant cladding',opts:[{lbl:'Non-combustible Fiber Cement',capex:-50000,perf:6,note:'Fire resistance (wildfire risk)'}]},
+      {role:'MEP Engineer',lev:1,name:'Mechanical Room',desc:'Equipment location (baseline: basement)',opts:[{lbl:'Rooftop Mechanical Room',capex:160000,perf:48,note:'Protects equipment from flooding'}]},
+      {role:'MEP Engineer',lev:2,name:'Backup Power',desc:'Emergency power source',opts:[{lbl:'Battery Storage 200kWh',capex:180000,perf:24,note:'Clean energy vs. fuel dependency'},{lbl:'Diesel Generator',capex:40000,perf:20,note:'Clean energy vs. fuel dependency'}]},
+      {role:'MEP Engineer',lev:3,name:'Roof Drainage',desc:'Storm water management',opts:[{lbl:'Oversized Scuppers/Piping',capex:20000,perf:10,note:'Handles extreme "Atmospheric River" events'}]},
+      {role:'Owner',lev:1,name:'Community Kitchen',desc:'Remove commercial kitchen',opts:[{lbl:'Remove Community Kitchen',capex:-60000,perf:-10,note:'Critical for long-term disaster use'}]},
+      {role:'Owner',lev:2,name:'Durable Roof',desc:'50-year roof system',opts:[{lbl:'50-Year Roof (+$70k today, -$100k lifetime)',capex:70000,perf:12,note:'High CapEx today, significant lifetime savings'}]},
+      {role:'Owner',lev:3,name:'Disaster Reserve',desc:'Reduce emergency fund',opts:[{lbl:'Reduce Disaster Reserve',capex:-80000,perf:0,note:'Limits immediate recovery cash'}]},
+    ],
+    akIdx:[1,4,5,6,8,9,11],
+    akOpts:{1:0,4:0,5:0,6:0,8:0,9:0,11:0},
+    perfResult:'Revised Passive Survivability: 74 hrs ✓',
+    chartType:'resilience',
+    radarLabels:['Flood Risk','Wind/Fire','Power','Thermal','Water'],
+    radarBase:[20,30,15,25,20],
+  },
+  {
+    id:'s5', num:'05', name:'The Business Case', focus:'Synthesis · Life Cycle Cost',
+    tgt:'Zero CapEx balance + 10-year payback break-even',
+    budCut:0, isS5:true,
+    perfLbl:'CapEx Balance', perfBase:0, perfTarget:0, perfUnit:'$', perfDir:'zero',
+    ns:'Zero CapEx Balance + 10-Year Break-Even Payback',
+    brief:'Reconcile all previous rounds into one "Optimized Rescue Bundle." The Board needs a go/no-go. Maintain balanced zero\'d CapEx while breaking even on a 10-year payback. The ESG Bond requires Carbon Offsets.',
+    analystRole:'Financial Analyst',
+    analystIcon:'FA',
+    analystDesc:'Model the life cycle cost of the optimized bundle. Track CapEx balance, annual OpEx changes, and 10-year payback trajectory. The Board approves only if both CapEx and payback targets are met.',
+    roles:['Financial Lead','Design Lead','Energy Modeller','Operations Lead','Facilitator'],
+    levers:[
+      {role:'Financial Lead',lev:1,name:'Amortization Switch',desc:'10-year amortization period',opts:[{lbl:'10-Yr Amortization Switch',capex:-100000,opex:25000,perf:0}]},
+      {role:'Financial Lead',lev:2,name:'ESG Bond',desc:'Green bond interest reduction (requires Carbon Offsets)',opts:[{lbl:'ESG Bond Interest Reduction',capex:0,opex:-35000,perf:0}]},
+      {role:'Financial Lead',lev:3,name:'Common Area Fees',desc:'Tenant cost recovery increase',opts:[{lbl:'Increase Common Area Fees',capex:0,opex:10000,perf:0}]},
+      {role:'Design Lead',lev:1,name:'Modular Partitions',desc:'Flexible interior partition system',opts:[{lbl:'Modular Interior Partitions',capex:280000,opex:-25000,perf:0}]},
+      {role:'Design Lead',lev:2,name:'Hallway/Circulation',desc:'Reduce circulation area',opts:[{lbl:'Reduce Hallways/Circulation',capex:-120000,opex:-5000,perf:0}]},
+      {role:'Design Lead',lev:3,name:'Reused Materials',desc:'Circularity and salvage',opts:[{lbl:'Reused/Circularity Items',capex:-50000,opex:2000,perf:0}]},
+      {role:'Energy Modeller',lev:1,name:'Envelope Synergy',desc:'Better envelope → smaller mechanical',opts:[{lbl:'Better Envelope / Smaller Mech',capex:-180000,opex:-10000,perf:0}]},
+      {role:'Energy Modeller',lev:2,name:'Carbon Offsets',desc:'Local carbon offset (required for ESG Bond)',opts:[{lbl:'Purchase Local Carbon Offsets',capex:100000,opex:0,perf:0}]},
+      {role:'Energy Modeller',lev:3,name:'Building Automation',desc:'Full sensor & automation system',opts:[{lbl:'Full Building Automation',capex:280000,opex:-40000,perf:0}]},
+      {role:'Operations Lead',lev:1,name:'Smart Controls',desc:'Automated staffing controls',opts:[{lbl:'Automated Smart Controls',capex:200000,opex:-45000,perf:0}]},
+      {role:'Operations Lead',lev:2,name:'Solar PPA',desc:'On-site solar power purchase',opts:[{lbl:'On-site PPA – Solar Power',capex:0,opex:-10000,perf:0}]},
+      {role:'Operations Lead',lev:3,name:'HVAC System',desc:'Modular vs. centralized HVAC',opts:[{lbl:'Modular HVAC Instead of Centralized',capex:-40000,opex:10000,perf:0}]},
+    ],
+    akIdx:[0,1,2,4,5,6,7,9,11],
+    akOpts:{0:0,1:0,2:0,4:0,5:0,6:0,7:0,9:0,11:0},
+    perfResult:'CapEx: -$190k ✓ | 10-yr Savings: -$480k ✓ | Board Approved',
+    chartType:'s5',
+    radarLabels:['CapEx','OpEx','Payback','Risk','ESG'],
+    radarBase:[40,50,30,60,20],
+  }
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let cur=null, role=null, bundle=[], done=[], selId=null;
+let tSec=900, tRunning=false, tInt=null;
+let charts={};
+let analysisHistory=[]; // snapshots when analyst clicks Run Model
+let rescueShown=false;
+let analystDirty=false; // true when bundle changed since last run
+let sbVisible=true;
+
+// ═══════════════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goScenarios(){ buildGrid(); showScreen('scenario-select'); }
+
+// ═══════════════════════════════════════════════════════════
+// SCENARIO SELECT
+// ═══════════════════════════════════════════════════════════
+function buildGrid(){
+  const g=document.getElementById('ssGrid'); g.innerHTML='';
+  SC.forEach(sc=>{
+    const d=done.includes(sc.id);
+    const c=document.createElement('div');
+    c.className='sc-card'+(selId===sc.id?' sel':'');
+    c.innerHTML=`${d?'<div class="done-badge">✓ Done</div>':''}
+      <span class="sc-num">${sc.num}</span>
+      <div class="sc-name">${sc.name}</div>
+      <div class="sc-focus">${sc.focus}</div>
+      <div class="sc-tgt">${sc.tgt}</div>
+      ${sc.budCut>0?`<span class="sc-cut">Cut: $${f(sc.budCut)}</span>`:sc.isS5?'<span class="sc-cut synth">Synthesis Round</span>':'<span class="sc-cut synth">Achieve: 100 CMHC Points</span>'}
+      <div class="sc-roles">${sc.roles.map(r=>`<span class="rtag">${r}</span>`).join('')}</div>`;
+    c.onclick=()=>selSc(sc.id,c);
+    g.appendChild(c);
+  });
+}
+function selSc(id,c){
+  selId=id;
+  document.querySelectorAll('.sc-card').forEach(x=>x.classList.remove('sel'));
+  c.classList.add('sel');
+  document.getElementById('ssSelName').textContent=SC.find(s=>s.id===id).name;
+  document.getElementById('ssLaunchBtn').disabled=false;
+}
+function launchScenario(){
+  if(!selId)return;
+  cur=SC.find(s=>s.id===selId);
+  bundle=[]; role=cur.roles.filter(r=>r!=='Facilitator')[0];
+  rescueShown=false;
+  tSec=900; tRunning=false; clearInterval(tInt);
+  document.getElementById('tToggle').textContent='Start';
+  document.getElementById('tToggle').classList.add('go');
+  Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});
+  charts={};
+  buildGame();
+  showScreen('game');
+}
+
+// ═══════════════════════════════════════════════════════════
+// GAME BUILD
+// ═══════════════════════════════════════════════════════════
+function buildGame(){
+  document.getElementById('sbName').textContent=`${cur.num}. ${cur.name}`;
+  document.getElementById('nsVal').textContent=cur.ns;
+  document.getElementById('nsBud').textContent=cur.isS5?'Balance CapEx + 10-yr payback':cur.isS3Tiered?'100 pts + Coverage Ratio ≥ 1.254':cur.budCut>0?'Cut $'+f(cur.budCut):'—';
+  document.getElementById('sbNS').textContent='★ '+cur.ns;
+  document.getElementById('perfDeltaLbl').textContent=cur.isS5?'CapEx Balance':cur.isS3Tiered?'Coverage Ratio':cur.perfLbl;
+  analystDirty=false;
+  // Reset My Role panel shell so it rebuilds for new scenario
+  const tp0=document.getElementById('tp0'); if(tp0) tp0.innerHTML='';
+  // ensure sidebar visible on new scenario
+  const sb=document.getElementById('sidebar');
+  const pbtn=document.getElementById('sbPinBtn');
+  sbVisible=true; sb.classList.remove('hidden'); pbtn.classList.remove('visible');
+  buildRoundTracker();
+  switchTab(0,document.getElementById('t0'));
+  renderMyRole(); renderAllLevers(); renderAK();
+  updBudget(); renderBundle(); renderHistory(); updTimer(); renderTots();
+}
+function updRoleBtns(){}  // no-op — role dropdown is inside My Role tab
+
+// ═══════════════════════════════════════════════════════════
+// ROUND TRACKER
+// ═══════════════════════════════════════════════════════════
+function buildRoundTracker(){
+  const rt=document.getElementById('roundTracker'); rt.innerHTML='';
+  SC.forEach(sc=>{
+    const s=document.createElement('div');
+    const isCurrent=cur&&sc.id===cur.id;
+    const isDone=done.includes(sc.id);
+    s.className='rt-step'+(isDone?' done':isCurrent?' current':'');
+    s.innerHTML=`<div class="rt-dot">${isDone?'✓':sc.num}</div><div class="rt-lbl">${sc.name.split(' ').slice(-1)[0]}</div>`;
+    s.title=sc.name;
+    s.onclick=()=>{ selId=sc.id; goScenarios(); };
+    rt.appendChild(s);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// ROUND HISTORY
+// ═══════════════════════════════════════════════════════════
+function renderHistory(){
+  const l=document.getElementById('historyList');
+  if(!analysisHistory.length){l.innerHTML='<div class="hist-empty">No analyses run yet</div>';return;}
+  l.innerHTML='';
+  analysisHistory.slice().reverse().forEach((h,i)=>{
+    const d=document.createElement('div'); d.className='hist-item';
+    const idx=analysisHistory.length-1-i;
+    d.innerHTML=`<div class="hist-sc">${h.scNum} ${h.scName} <span style="color:rgba(255,255,255,.25);font-size:7px;font-weight:400">#${idx+1}</span></div>
+      <div class="hist-bundle" style="color:var(--lime)">${h.perfResult}</div>
+      <div class="hist-bundle">${h.bundle.length} levers · click to review</div>`;
+    d.onclick=()=>openHistModal(idx);
+    l.appendChild(d);
+  });
+}
+function saveAnalysis(){
+  // Called by analyst when they click Run Model
+  const tc=bundle.reduce((s,b)=>s+b.capex,0);
+  const tp=bundle.reduce((s,b)=>s+(b.perf||0),0);
+  const to=bundle.reduce((s,b)=>s+(b.opex||0),0);
+  const cut=-tc, rp=cur.perfBase+tp;
+  const perfResult=cur.isS5
+    ?`CapEx: ${tc>=0?'+':''}$${f(tc)} | 10yr: $${f(tc+(to*10))}`
+    :`${cur.perfLbl}: ${rp} ${cur.perfUnit} | Cut: $${f(cut)}`;
+  const ts=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  analysisHistory.push({
+    scId:cur.id, scNum:cur.num, scName:cur.name,
+    perfResult, ts,
+    bundle:bundle.map(b=>({...b})), // snapshot
+    tc, tp, to
+  });
+  analystDirty=false;
+  renderHistory();
+  updAnalystStale();
+  // also save to done history for rescue
+  if(!done.includes(cur.id)){
+    const both=checkBothMet();
+    if(both){ done.push(cur.id); triggerRescue(); }
+  }
+}
+// ── S3 Coverage Ratio Calculator ─────────────────────────────
+// Replicates Excel formulas: D25=baseline, D30=scenario coverage ratio
+function calcS3(){
+  const BASE_BUDGET=2454169.2, RATE=0.05;
+  const BASE_ENERGY=19000, BASE_REVENUE=217800;
+  function pmt(r,yrs,pv){ const m=r/12,n=yrs*12; return (m*pv/(1-(1+m)**-n))*12; }
+  // Gather bundle values
+  let pts=0, capex=0, energy=BASE_ENERGY, revenue=BASE_REVENUE;
+  bundle.forEach(b=>{
+    const lv=cur.levers[b.li], o=lv.opts[b.oi];
+    pts+=(o.s3pts||0);
+    capex+=o.capex||0;
+    if(o.s3energy!==undefined) energy=o.s3energy;
+    if(o.s3revenue!==undefined) revenue=o.s3revenue;
+  });
+  // Mortgage cost by CMHC level (Excel C44-C47)
+  let borrow;
+  if(pts>=100)      borrow=pmt(RATE,50,(BASE_BUDGET+capex)*1.05775); // Level 3 — CapEx rolled in
+  else if(pts>=70)  borrow=pmt(RATE,45,BASE_BUDGET*1.064);           // Level 2
+  else if(pts>=50)  borrow=pmt(RATE,40,BASE_BUDGET*1.06975);         // Level 1
+  else              borrow=pmt(RATE,30,BASE_BUDGET*1.07);            // Baseline
+  const ratio = revenue/(borrow+energy);
+  return {pts, capex, energy, revenue, borrow, ratio};
+}
+
+function checkBothMet(){
+  const tc=bundle.reduce((s,b)=>s+b.capex,0);
+  const tp=bundle.reduce((s,b)=>s+(b.perf||0),0);
+  const to=bundle.reduce((s,b)=>s+(b.opex||0),0);
+  const cut=-tc, rp=cur.perfBase+tp;
+  if(cur.isS5) return tc<=0&&(tc+(to*10))<=0;
+  if(cur.isS3Tiered){ const s3=calcS3(); return s3.pts>=100&&s3.ratio>=cur.perfTarget; }
+  const cM=cut>=cur.budCut;
+  const pM=cur.perfDir==='lower'?rp<=cur.perfTarget:rp>=cur.perfTarget;
+  return cM&&pM;
+}
+function openHistModal(idx){
+  const h=analysisHistory[idx];
+  const body=document.getElementById('histModalBody');
+  const tc=h.tc, tp=h.tp, to=h.to;
+  const cut=-tc, rp=cur.perfBase+tp;
+  body.innerHTML=`
+    <div style="margin-bottom:12px">
+      <div style="font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);font-family:Montserrat,sans-serif;font-weight:700">Analysis #${idx+1} · ${h.ts} · ${h.scNum} ${h.scName}</div>
+      <div style="font-size:18px;font-family:Montserrat,sans-serif;font-weight:900;color:var(--green2);margin-top:4px">${h.perfResult}</div>
+    </div>
+    <div style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);font-family:Montserrat,sans-serif;font-weight:700;margin-bottom:10px">Bundle at time of analysis</div>
+    ${(()=>{
+      if(h.bundle.length===0) return '<p style="font-size:10px;color:var(--slate);font-family:Kanit,sans-serif">No levers were selected at this point.</p>';
+      // Group by role
+      const roleMap={};
+      h.bundle.forEach(b=>{
+        const r=b.role||'General';
+        if(!roleMap[r]) roleMap[r]=[];
+        roleMap[r].push(b);
+      });
+      // Sort each role's levers by budget reduction (most savings first)
+      Object.values(roleMap).forEach(arr=>arr.sort((a,b2)=>a.capex-b2.capex));
+      return Object.entries(roleMap).map(([role,levers])=>`
+        <div style="margin-bottom:14px">
+          <div style="font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);font-family:Montserrat,sans-serif;font-weight:900;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--rule)">${role}</div>
+          <div class="ha-levers">${levers.map(b=>`<span class="ha-lv">${b.name} <b style="color:${b.capex<0?'var(--green2)':'var(--red)'}">${b.capex>=0?'+':''}$${f(Math.abs(b.capex))}</b></span>`).join('')}</div>
+        </div>`).join('');
+    })()}
+  `;
+  document.getElementById('histModalOverlay').classList.add('show');
+}
+function closeHistModal(){ document.getElementById('histModalOverlay').classList.remove('show'); }
+
+// ═══════════════════════════════════════════════════════════
+// DEPENDENCY ALERTS (S5: ESG Bond requires Carbon Offsets)
+// ═══════════════════════════════════════════════════════════
+function checkDependencies(){
+  const el=document.getElementById('depAlert');
+  const msg=document.getElementById('depMsg');
+  if(!cur||!cur.isS5){el.classList.remove('show');return;}
+  // S5: ESG Bond (lever 1, opt 0) requires Carbon Offsets (lever 7, opt 0)
+  const hasESG=bundle.some(b=>b.li===1);
+  const hasCO=bundle.some(b=>b.li===7);
+  if(hasESG&&!hasCO){
+    msg.textContent='ESG Bond selected but Carbon Offsets not in bundle — bond requires verified offsets.';
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// MY ROLE
+// ═══════════════════════════════════════════════════════════
+function renderMyRole(){
+  const p=document.getElementById('tp0');
+
+  // Build persistent shell (dropdown + content slot) only once
+  if(!document.getElementById('roleDropWrap')){
+    p.innerHTML=`
+      <div id="roleDropWrap" class="role-select-wrap">
+        <label>Viewing as:</label>
+        <select class="role-sel" id="roleDrop" onchange="changeRole(this.value)"></select>
+      </div>
+      <div id="roleContent"></div>`;
+  }
+
+  // Always refresh dropdown options (in case scenario changed) but keep element alive
+  const sel=document.getElementById('roleDrop');
+  sel.innerHTML=cur.roles.map(r=>`<option value="${r}"${r===role?' selected':''}>${r}</option>`).join('');
+
+  const content=document.getElementById('roleContent');
+
+  if(role==='Facilitator'){
+    const hints=[
+      `Team stuck? Ask: what is one lever each role could accept as a small cut without hurting the North Star?`,
+      `No progress on budget? Try combining two small Owner cuts with one MEP upgrade.`,
+      `North Star slipping? Run the model together in the Analyst tab before the team commits.`,
+      `Team anchoring on one big cut? Ask: what three smaller changes together reach the same number?`,
+      `Disagreement between roles? Map each person's trade-off — what do we gain, what do we lose?`,
+    ];
+    
+    content.innerHTML=`
+    <div class="rv-head"><div class="rv-badge">F</div><div><div class="rv-title">Facilitator</div><div class="rv-sc">${cur.num} · ${cur.name}</div></div></div>
+    <div class="bb"><span class="bb-lbl">Your Role</span><p>Guide the team to think in <strong>bundles</strong>, protect the North Star, and ask cross-discipline questions. The <strong>📊 Analyst tab</strong> shows live impact — click <em>Run Model</em> to project results together as a group.</p></div>
+    <div class="ig">
+      <div class="ic"><div class="ic-l">North Star</div><div class="ic-v">${cur.ns}</div></div>
+      <div class="ic"><div class="ic-l">Budget Target</div><div class="ic-v red">${cur.isS5?'Balance CapEx + 10-yr payback':cur.budCut===0?'Reach 100+ CMHC Points':'Cut $'+f(cur.budCut)}</div></div>
+    </div>
+    <div class="fac-sec" style="margin-top:20px"><h3 style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:900;margin-bottom:9px;padding-bottom:7px;border-bottom:2px solid var(--rule)">Facilitation Prompts</h3>
+    <ul class="fp">
+      <li>🎯 <b>Alignment:</b> "What is our North Star?" · "Does this move us closer or further?"</li>
+      <li>🔗 <b>Systems Thinking:</b> "What secondary impacts does that decision create?"</li>
+      <li>📦 <b>Bundle Thinking:</b> "Instead of one big change, what combination of smaller moves works together?"</li>
+      <li>💰 <b>Cost vs Performance:</b> "Is this cost reduction sacrificing long-term performance?"</li>
+      <li>⚠️ <b>One discipline dominates?</b> Hear from the other roles before deciding.</li>
+      <li>📊 <b>Use the Analyst tab</b> — click Run Model to project impacts together as a group.</li>
+    </ul></div>
+    <div class="fac-sec" style="margin-top:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding-bottom:7px;border-bottom:2px solid var(--rule)">
+        <h3 style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:900">Team Struggling?</h3>
+        <button class="hint-btn" onclick="showHint()">💡 Get a Hint</button>
+      </div>
+      <div class="hint-reveal" id="hintReveal">—</div>
+    </div>
+    <div class="fac-sec" style="margin-top:20px"><h3 style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:900;margin-bottom:9px;padding-bottom:7px;border-bottom:2px solid var(--rule)">Roles — Quick Reference</h3>
+    <div class="frg" id="frg"></div></div>
+    <div class="fac-sec" style="margin-top:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding-bottom:7px;border-bottom:2px solid var(--rule)">
+        <h3 style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:900">Time Guide</h3>
+        <button class="hint-btn" onclick="showTimeGuide(this)">⏱ Show Guide</button>
+      </div>
+      <div class="hint-reveal" id="timeGuideReveal" style="display:none"></div>
+    </div>`;
+    const g=document.getElementById('frg');
+    const byR={};
+    cur.levers.forEach(lv=>{if(!byR[lv.role])byR[lv.role]=[];byR[lv.role].push(lv);});
+    Object.keys(byR).forEach(r=>{
+      const c2=document.createElement('div'); c2.className='frc';
+      c2.innerHTML=`<div class="frc-r">${r}</div><div class="frc-l">${byR[r].map(l=>'· '+l.name).join('<br>')}</div>`;
+      g.appendChild(c2);
+    });
+    return;
+  }
+
+  // Non-facilitator role view
+  const ini=role.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const myL=cur.levers.filter(l=>l.role===role);
+  content.innerHTML=`<div class="rv-head"><div class="rv-badge">${ini}</div><div><div class="rv-title">${role}</div><div class="rv-sc">${cur.num} · ${cur.name}</div></div></div>
+  <div class="bb"><span class="bb-lbl">Scenario Brief</span><p>${cur.brief}</p></div>
+  <div class="ig">
+    <div class="ic"><div class="ic-l">North Star</div><div class="ic-v">${cur.ns}</div></div>
+    <div class="ic"><div class="ic-l">Budget Target</div><div class="ic-v red">${cur.isS5?'Balance CapEx + 10-yr payback':cur.budCut===0?'100+ pts':'$'+f(cur.budCut)}</div></div>
+  </div>
+  <div class="lv-lbl">Your Levers — click to add to the team bundle</div>
+  <div id="myLvs"></div>`;
+  const c=document.getElementById('myLvs');
+  myL.forEach(lv=>c.appendChild(mkLv(lv,cur.levers.indexOf(lv))));
+  // append status card
+  let tot0=document.getElementById('totInline0');
+  if(!tot0){tot0=document.createElement('div');tot0.id='totInline0';}
+  content.appendChild(tot0);
+}
+
+
+function changeRole(val){ role=val; renderMyRole(); }
+
+function showTimeGuide(btn){
+  const el=document.getElementById('timeGuideReveal');
+  if(!el)return;
+  if(el.style.display==='none'||el.style.display===''){
+    el.innerHTML=`<ul style="list-style:none;padding:0;margin:0;line-height:2">
+      <li>⏱ 0–3 min · Scenario briefing: read context aloud, confirm roles</li>
+      <li>⏱ 3–12 min · Discussion: each role presents levers and trade-offs</li>
+      <li>⏱ 12–15 min · Bundle lock: guide team to final consensus selection</li>
+      <li>⏱ After · Open Analyst tab, click Run Model — discuss results as a group</li>
+    </ul>`;
+    el.style.display='block';
+    btn.textContent='⏱ Hide Guide';
+  } else {
+    el.style.display='none';
+    btn.textContent='⏱ Show Guide';
+  }
+}
+
+const HINTS=[
+  `Ask: what is one lever each role could accept as a small cut without hurting the North Star?`,
+  `Try combining two small Owner cuts with one MEP upgrade — does that change the math?`,
+  `The Analyst tab is live — run the model together as a group before the team commits.`,
+  `What are three smaller changes that together reach the same number as one big cut?`,
+  `Map each role's trade-off on the board — what do we gain, what do we lose?`,
+];
+function showHint(){
+  const el=document.getElementById('hintReveal');
+  if(!el)return;
+  el.textContent=HINTS[hintIdx%HINTS.length];
+  el.classList.add('show');
+  hintIdx++;
+}
+
+// ═══════════════════════════════════════════════════════════
+// LEVER CARD — with trade-off tags
+// ═══════════════════════════════════════════════════════════
+// Trade-off notes: keyed by "scenarioId:leverIndex:optIndex"
+const TRADEOFFS = {
+  's1:2:0':'⚠ No thermal break → +3 kWh/m²/yr heat loss at balcony slabs',
+  's1:3:1':'⚠ Baseboard heating: cheap upfront but high operating cost — no heat pump advantage',
+  's2:7:1':'⚠ XPS foam: lower cost but 300× GWP of mineral wool — significant embodied carbon hit',
+  's3:5:0':'⚠ Surface parking eliminates underground costs but loses 10 CMHC points',
+  's4:9:0':'⚠ Removing community kitchen cuts $60k but reduces survivability by 10 hrs',
+  's5:11:0':'⚠ Modular HVAC saves upfront but adds $10k/yr OpEx — may extend payback',
+};
+// Good-synergy notes
+const SYNERGIES = {
+  's1:0:0':'✓ Reduces solar gain AND heating load — synergy with insulation improvements',
+  's1:6:0':'✓ Tight envelope unlocks smaller mechanical — discuss with MEP Engineer',
+  's2:0:0':'✓ Mass Timber: large embodied carbon reduction AND marketable sustainability story',
+  's2:9:0':'✓ Parking elimination: single biggest cost AND carbon saving available',
+  's4:6:0':'✓ Rooftop mech: prevents flood damage to equipment — 48-hr survivability gain',
+  's5:1:0':'✓ ESG Bond: requires Carbon Offsets (Lever 7) — select both to unlock discount',
+  's5:7:0':'✓ Carbon Offsets: required for ESG Bond — ensures full financing package',
+};
+
+function mkLv(lv,ai){
+  const inB=bundle.some(b=>b.li===ai);
+  const c=document.createElement('div');
+  c.className='lv'+(inB?' inb':'');
+  const multi=lv.opts.length>1;
+  let inner='';
+  if(multi){
+    const optPills=lv.opts.map((o,oi)=>{
+      const ch=bundle.some(b=>b.li===ai&&b.oi===oi);
+      const cn=o.capex<0?' cn':o.capex>0?' cp':' cz';
+      const badgeTxt=o.capex===0?'NO COST':o.capex<0?'SAVES $'+f(Math.abs(o.capex)):'COSTS +$'+f(Math.abs(o.capex));
+      const noteStr=o.note?`<div class="lv-opt-note">${o.note}</div>`:'';
+      return `<div class="lv-opt-wrap"><span class="lo${cn}${ch?' ch':''}" onclick="togOpt(${ai},${oi},this)"><span class="lo-badge">${badgeTxt}</span>${o.lbl}</span>${noteStr}</div>`;
+    }).join('');
+    inner='<div class="lv-opts lv-opts-block">'+optPills+'</div>';
+  } else {
+    const o=lv.opts[0];
+    const neg=o.capex<0,pos=o.capex>0;
+    const cs=cur.isS5
+      ?`CapEx: ${o.capex>=0?'+':''}$${f(o.capex)}${o.opex&&o.opex!==0?` | OpEx: ${o.opex>=0?'+':''}$${f(o.opex)}/yr`:''}`
+      :neg?'SAVES $'+f(Math.abs(o.capex)):pos?'COSTS +$'+f(o.capex):'NO COST';
+    inner=`<div class="lv-single"><div>
+      <span class="cp-pill ${neg?'cp-neg':pos?'cp-pos':'cp-zer'}">${cs}</span>
+    </div><button class="btn ${inB?'btn-red btn-sm':'btn-green btn-sm'}" onclick="togSingle(${ai},0,this)">${inB?'− Remove':'+ Add'}</button></div>`;
+    if(o.note) inner+=`<div class="lv-opt-note lv-opt-note-single">${o.note}</div>`;
+  }
+  c.innerHTML=`<div class="lv-lnum">Lever ${lv.lev}</div>
+  <div class="lv-name">${lv.name}</div>
+  <div class="lv-desc">${lv.desc}</div>${inner}`;
+  return c;
+}
+
+// ═══════════════════════════════════════════════════════════
+// ALL LEVERS — preserves scroll position on update
+// ═══════════════════════════════════════════════════════════
+function renderAllLevers(){
+  const p=document.getElementById('tp1');
+  const scrollTop=p.scrollTop;
+  p.innerHTML='';
+  const byR={};
+  cur.levers.forEach((lv,i)=>{if(!byR[lv.role])byR[lv.role]=[];byR[lv.role].push({lv,i});});
+  Object.keys(byR).forEach(r=>{
+    const s=document.createElement('div'); s.style.marginBottom='24px';
+    s.innerHTML=`<h3 style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:900;margin-bottom:9px;padding-bottom:7px;border-bottom:2px solid var(--rule);letter-spacing:-.01em">${r}</h3>`;
+    byR[r].forEach(({lv,i})=>s.appendChild(mkLv(lv,i)));
+    p.appendChild(s);
+  });
+  p.scrollTop=scrollTop;
+}
+
+// ═══════════════════════════════════════════════════════════
+// ANALYST DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function renderAnalyst(){
+  const p=document.getElementById('tp-analyst');
+  p.innerHTML=`
+  <div class="analyst-run-wrap">
+    <button class="btn btn-purple" onclick="runModel()" style="font-size:10px;padding:8px 18px">▶ Run Model</button>
+    <div class="analyst-stale" id="analystStale">● Bundle changed — re-run to update</div>
+    <span style="margin-left:auto;font-size:9px;color:rgba(255,255,255,.28);font-family:Kanit,sans-serif">Only the Analyst can run the model</span>
+  </div>
+  <div id="analystContent" style="padding:14px 20px;overflow-y:auto;flex:1;min-height:0">
+    <div id="analystPlaceholder" style="text-align:center;padding:60px 20px;color:var(--slate);font-family:Kanit,sans-serif">
+      <div style="font-size:36px;margin-bottom:12px">📊</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px">Model not yet run</div>
+      <div style="font-size:10px;line-height:1.6">Add levers to the bundle, then click <strong>Run Model</strong> to project performance impacts.</div>
+    </div>
+    <div id="analystCharts" style="display:none">
+      <!-- Scorecard strip across top -->
+      <div class="sp-grid" id="spMetrics" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:var(--ink);border-left:3px solid var(--purple)"></div>
+      <!-- 2×2 chart grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:calc(100% - 80px);min-height:360px">
+        <div class="chart-card" style="margin:0"><div class="chart-title" style="font-size:9px;padding:6px 10px">${cur&&cur.isS5?'CapEx Balance':'Budget Cut'}</div><div class="chart-wrap" style="height:calc(100% - 26px)"><canvas id="chartBudget"></canvas></div></div>
+        <div class="chart-card" style="margin:0"><div class="chart-title" style="font-size:9px;padding:6px 10px">${cur&&cur.isS5?'10-Year Cash Flow':'Performance Impact'}</div><div class="chart-wrap" style="height:calc(100% - 26px)"><canvas id="${cur&&cur.isS5?'chartCashflow':'chartPerf'}"></canvas></div></div>
+        <div class="chart-card" style="margin:0"><div class="chart-title" style="font-size:9px;padding:6px 10px">Role Contribution</div><div class="chart-wrap" style="height:calc(100% - 26px)"><canvas id="chartRoleContrib"></canvas></div></div>
+        <div class="chart-card" style="margin:0"><div class="chart-title" style="font-size:9px;padding:6px 10px">Trade-off Matrix <span style="font-size:7px;font-weight:400;color:var(--slate)">cost vs performance</span></div><div class="chart-wrap" style="height:calc(100% - 26px)"><canvas id="chartMatrix"></canvas></div></div>
+      </div>
+    </div>
+  </div>`;
+  updAnalystStale();
+}
+
+function buildAnalystCharts(){
+  const tc=bundle.reduce((s,b)=>s+b.capex,0);
+  const tp=bundle.reduce((s,b)=>s+(b.perf||0),0);
+  const to=bundle.reduce((s,b)=>s+(b.opex||0),0);
+  const cut=-tc, rp=cur.perfBase+tp;
+  const C=Chart;
+  const purple='rgba(107,36,255,',lime='rgba(167,203,69,',red='rgba(204,34,51,',green='rgba(21,157,78,';
+  const cfg={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},animation:{duration:400}};
+
+  // ── 1. Budget / CapEx bar ──────────────────────────────────
+  const budCtx=document.getElementById('chartBudget');
+  if(budCtx){
+    if(charts.budget)charts.budget.destroy();
+    charts.budget=new C(budCtx,{type:'bar',data:{
+      labels:cur.isS5?['CapEx Δ','OpEx Δ/yr']:['Cut Achieved','Remaining'],
+      datasets:[{data:cur.isS5?[tc,to]:[cut,Math.max(0,cur.budCut-cut)],
+        backgroundColor:cur.isS5?[tc<=0?green+'0.8)':red+'0.7)',to<=0?green+'0.8)':red+'0.7)']:[green+'0.8)',red+'0.3)'],
+        borderWidth:0,borderRadius:4}]
+    },options:{...cfg,scales:{x:{ticks:{font:{family:'Montserrat',size:9}}},y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{family:'Montserrat',size:9},callback:v=>'$'+f(v)}}}}}); 
+  }
+
+  // ── 2. Performance step line ───────────────────────────────
+  const perfCtx=document.getElementById('chartPerf');
+  if(perfCtx){
+    if(charts.perf)charts.perf.destroy();
+    if(cur.isS5){
+      const yrs=[0,1,2,3,4,5,6,7,8,9,10];
+      charts.perf=new C(perfCtx,{type:'line',data:{labels:yrs.map(y=>'Yr '+y),datasets:[
+        {data:yrs.map(y=>tc+(to*y)),borderColor:purple+'0.9)',backgroundColor:purple+'0.1)',fill:true,tension:.4,pointRadius:3,borderWidth:2,label:'Net Cost'},
+        {data:yrs.map(()=>0),borderColor:green+'0.6)',borderDash:[4,4],borderWidth:1.5,pointRadius:0,label:'Break-Even'}
+      ]},options:{...cfg,plugins:{legend:{display:true,labels:{font:{family:'Montserrat',size:8},boxWidth:10}}},
+        scales:{x:{ticks:{font:{family:'Montserrat',size:8}}},y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{family:'Montserrat',size:9},callback:v=>'$'+f(v)}}}}});
+    } else {
+      const steps=[cur.perfBase]; const labels=['Baseline'];
+      let running=cur.perfBase;
+      bundle.forEach(b=>{ if(b.perf!==0){ labels.push(b.name.split(':')[0].slice(0,10)); running+=b.perf; steps.push(running); }});
+      labels.push('Revised'); steps.push(rp);
+      charts.perf=new C(perfCtx,{type:'line',data:{labels,datasets:[
+        {data:steps,borderColor:purple+'0.9)',backgroundColor:purple+'0.1)',fill:true,tension:.4,pointRadius:5,borderWidth:2,label:'Modelled'},
+        {data:Array(steps.length).fill(cur.perfTarget),borderColor:green+'0.6)',borderDash:[4,4],borderWidth:1.5,pointRadius:0,label:'Target ('+cur.perfTarget+' '+cur.perfUnit+')'},
+        {data:Array(steps.length).fill(cur.perfBase),borderColor:'rgba(150,150,150,.5)',borderDash:[2,4],borderWidth:1,pointRadius:0,label:'Baseline ('+cur.perfBase+' '+cur.perfUnit+')'}
+      ]},options:{...cfg,plugins:{legend:{display:true,labels:{font:{family:'Montserrat',size:8},boxWidth:10}}},
+        scales:{x:{ticks:{font:{family:'Montserrat',size:8}}},y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{family:'Montserrat',size:9},callback:v=>v+' '+cur.perfUnit}}}}});
+    }
+  }
+
+  // ── 3. Efficiency Score — perf gain per $10k saved by role ─
+  const effCtx=document.getElementById('chartEfficiency');
+  if(effCtx&&!cur.isS5){
+    if(charts.efficiency)charts.efficiency.destroy();
+    const roleOrder=cur.roles.filter(r=>r!=='Facilitator');
+    const rolePerf={}, roleCost={};
+    roleOrder.forEach(r=>{ rolePerf[r]=0; roleCost[r]=0; });
+    bundle.forEach(b=>{ const lv=cur.levers[b.li]; if(lv){ rolePerf[lv.role]+=b.perf; roleCost[lv.role]+=b.capex; }});
+    const scores=roleOrder.map(r=>{
+      const saved=-roleCost[r]; // positive = saving, negative = added cost
+      const perf=cur.perfDir==='lower'?-rolePerf[r]:rolePerf[r]; // positive = improvement
+      if(saved===0&&perf===0) return 0;
+      if(saved<=0) return perf>0?-10:perf<0?-20:0; // adds cost — penalise
+      return Math.round((perf/saved)*10000); // perf units per $10k saved
+    });
+    const hasAny=bundle.some(b=>{ const lv=cur.levers[b.li]; return lv&&roleOrder.includes(lv.role); });
+    const barColors=scores.map(s=>s>5?purple+'0.8)':s<0?'rgba(202,103,2,.8)':'rgba(180,180,180,.3)');
+    charts.efficiency=new C(effCtx,{type:'bar',data:{
+      labels:roleOrder.map(r=>r.split(' ').slice(0,2).join(' ')),
+      datasets:[{data:hasAny?scores:roleOrder.map(()=>0),backgroundColor:barColors,borderRadius:4,borderWidth:0}]
+    },options:{...cfg,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw > 0 ? ctx.raw+' units per $10k saved' : ctx.raw < 0 ? 'Adds cost' : 'No contribution'}`}}},
+      scales:{
+        x:{ticks:{font:{family:'Montserrat',size:8},maxRotation:20}},
+        y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{family:'Montserrat',size:9}},
+          title:{display:true,text:'Perf per $10k saved',font:{family:'Montserrat',size:7},color:'rgba(0,0,0,.4)'}}
+      }}});
+  }
+
+  // ── 4. Role Contribution — stacked bars (budget + perf) ────
+  const rcCtx=document.getElementById('chartRoleContrib');
+  if(rcCtx&&!cur.isS5){
+    if(charts.roleContrib)charts.roleContrib.destroy();
+    const roleOrder=cur.roles.filter(r=>r!=='Facilitator');
+    const rolePerf={}, roleCost={};
+    roleOrder.forEach(r=>{ rolePerf[r]=0; roleCost[r]=0; });
+    bundle.forEach(b=>{ const lv=cur.levers[b.li]; if(lv){ rolePerf[lv.role]+=b.perf; roleCost[lv.role]+=b.capex; }});
+    const labels=roleOrder.map(r=>r.split(' ').slice(0,2).join(' '));
+    const costVals=roleOrder.map(r=>-roleCost[r]); // positive = saving
+    const perfVals=roleOrder.map(r=>cur.perfDir==='lower'?-rolePerf[r]:rolePerf[r]);
+    charts.roleContrib=new C(rcCtx,{type:'bar',data:{
+      labels,
+      datasets:[
+        {label:'Budget ($)',data:costVals,backgroundColor:costVals.map(v=>v>0?green+'0.75)':v<0?red+'0.6)':'rgba(180,180,180,.2)'),borderRadius:3,yAxisID:'yCost'},
+        {label:'Perf gain',data:perfVals,backgroundColor:perfVals.map(v=>v>0?purple+'0.7)':v<0?red+'0.5)':'rgba(180,180,180,.2)'),borderRadius:3,yAxisID:'yPerf',type:'bar'}
+      ]
+    },options:{...cfg,
+      plugins:{legend:{display:true,labels:{font:{family:'Montserrat',size:8},boxWidth:10}}},
+      scales:{
+        x:{ticks:{font:{family:'Montserrat',size:8},maxRotation:20}},
+        yCost:{position:'left',grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:'Montserrat',size:8},callback:v=>'$'+f(v)},title:{display:true,text:'Cost saved',font:{family:'Montserrat',size:7},color:green+'0.7)'}},
+        yPerf:{position:'right',grid:{display:false},ticks:{font:{family:'Montserrat',size:8}},title:{display:true,text:'Perf gain',font:{family:'Montserrat',size:7},color:purple+'0.7)'}}
+      }}});
+  }
+
+  // ── 5. Trade-off Matrix — scatter (cost vs perf per lever) ─
+  const matCtx=document.getElementById('chartMatrix');
+  if(matCtx&&!cur.isS5){
+    if(charts.matrix)charts.matrix.destroy();
+    const points=bundle.map(b=>{
+      const perfVal=cur.perfDir==='lower'?-b.perf:b.perf;
+      return {x:b.capex, y:perfVal, label:b.name.split(':')[0].slice(0,14), role:b.role};
+    });
+    const ptColors=points.map(p=>p.x<=0&&p.y>=0?green+'0.8)':p.x>0&&p.y>=0?purple+'0.7)':p.x<=0&&p.y<0?lime+'0.8)':red+'0.7)');
+    charts.matrix=new C(matCtx,{type:'scatter',data:{
+      datasets:[{data:points.map(p=>({x:p.x,y:p.y})),backgroundColor:ptColors,pointRadius:7,pointHoverRadius:9}]
+    },options:{...cfg,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
+        const p=points[ctx.dataIndex];
+        return [`${p.label}`,`Cost: ${ctx.parsed.x>=0?'+':''}$${f(ctx.parsed.x)}`,`Perf: ${ctx.parsed.y>=0?'+':''}${ctx.parsed.y}`];
+      }}}},
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,.06)'},ticks:{font:{family:'Montserrat',size:8},callback:v=>(v>=0?'+':'')+'$'+f(v)},
+          title:{display:true,text:'Cost Impact ($)',font:{family:'Montserrat',size:8},color:'rgba(0,0,0,.5)'}},
+        y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{font:{family:'Montserrat',size:8}},
+          title:{display:true,text:'Perf Gain',font:{family:'Montserrat',size:8},color:'rgba(0,0,0,.5)'}}
+      }}});
+    // draw quadrant lines
+    const origDraw=charts.matrix.draw.bind(charts.matrix);
+    charts.matrix.draw=function(){
+      origDraw();
+      const ch=charts.matrix; const ctx2=ch.ctx;
+      const xZ=ch.scales.x.getPixelForValue(0), yZ=ch.scales.y.getPixelForValue(0);
+      ctx2.save(); ctx2.setLineDash([3,3]); ctx2.strokeStyle='rgba(0,0,0,.15)'; ctx2.lineWidth=1;
+      ctx2.beginPath(); ctx2.moveTo(xZ,ch.chartArea.top); ctx2.lineTo(xZ,ch.chartArea.bottom); ctx2.stroke();
+      ctx2.beginPath(); ctx2.moveTo(ch.chartArea.left,yZ); ctx2.lineTo(ch.chartArea.right,yZ); ctx2.stroke();
+      ctx2.restore();
+    };
+  }
+
+  // ── 6. Performance Spider ──────────────────────────────────
+  const rdCtx=document.getElementById('chartRadar');
+  const rdEmpty=document.getElementById('radarEmpty');
+  if(rdCtx){
+    if(charts.radar)charts.radar.destroy();
+    const hasBundle=bundle.length>0;
+    const nonFacRoles=cur.roles.filter(r=>r!=='Facilitator');
+    const adj=cur.radarBase.map((baseVal,axIdx)=>{
+      const axRole=nonFacRoles[axIdx]||'';
+      let a=baseVal;
+      bundle.forEach(b=>{ if(cur.levers[b.li]&&cur.levers[b.li].role===axRole&&b.perf!==0){
+        const delta=cur.perfDir==='lower'?-b.perf*1.5:b.perf*1.5;
+        a=Math.max(5,Math.min(100,a+delta));
+      }});
+      return Math.round(a);
+    });
+    if(rdEmpty) rdEmpty.style.display=hasBundle?'none':'block';
+    rdCtx.style.display=hasBundle?'block':'none';
+    if(hasBundle){
+      charts.radar=new C(rdCtx,{type:'radar',data:{
+        labels:cur.radarLabels,
+        datasets:[
+          {label:'Baseline',data:cur.radarBase,borderColor:purple+'0.5)',backgroundColor:purple+'0.06)',borderWidth:1.5,pointRadius:3,borderDash:[4,3]},
+          {label:'With Bundle',data:adj,borderColor:lime+'0.95)',backgroundColor:lime+'0.13)',borderWidth:2,pointRadius:4}
+        ]
+      },options:{...cfg,plugins:{legend:{display:true,labels:{font:{family:'Montserrat',size:9},boxWidth:12}}},
+        scales:{r:{ticks:{display:false},grid:{color:'rgba(0,0,0,.08)'},pointLabels:{font:{family:'Montserrat',size:9,weight:'700'}}}}}});
+    }
+  }
+}
+function buildAnalystLevers(){
+  const g=document.getElementById('analystLevers');
+  if(!g)return;
+  g.innerHTML='';
+  cur.levers.forEach((lv,ai)=>{
+    lv.opts.forEach((o,oi)=>{
+      const inB=bundle.some(b=>b.li===ai&&b.oi===oi);
+      const c=document.createElement('div'); c.className='al-card'+(inB?' sel':'');
+      const costStr=cur.isS5?`CapEx: ${o.capex>=0?'+':''}$${f(o.capex)}${o.opex&&o.opex!==0?` | OpEx: ${o.opex>=0?'+':''}$${f(o.opex)}/yr`:''}`
+        :`${o.capex>=0?'+':''}$${f(o.capex)}${o.perf!==0?` | Perf: ${o.perf>0?'+':''}${o.perf} ${cur.perfUnit}`:''}`;
+      c.innerHTML=`${inB?'<div class="al-sel-badge">✓ Active</div>':''}
+        <div class="al-name">${lv.name}</div>
+        <div class="al-impact">${lv.role} · Lever ${lv.lev}</div>
+        <div class="al-cost ${o.capex<0?'neg':o.capex>0?'pos':''}">${costStr}</div>`;
+      c.onclick=()=>{ if(lv.opts.length>1)togOpt(ai,oi,null); else togSingle(ai,oi,null); };
+      g.appendChild(c);
+    });
+  });
+}
+
+function buildScorePanel(){
+  const m=document.getElementById('spMetrics');
+  if(!m)return;
+  const tc=bundle.reduce((s,b)=>s+b.capex,0);
+  const tp=bundle.reduce((s,b)=>s+(b.perf||0),0);
+  const to=bundle.reduce((s,b)=>s+(b.opex||0),0);
+  const cut=-tc, rp=cur.perfBase+tp;
+  const cutMet=cur.isS5?tc<=0:cut>=cur.budCut;
+  const perfMet=cur.perfDir==='lower'?rp<=cur.perfTarget:cur.perfDir==='higher'?rp>=cur.perfTarget:tc<=0;
+  const metrics=cur.isS5?[
+    {l:'CapEx Balance',v:(tc>=0?'+':'')+'$'+f(tc),c:tc<=0?'g':'b'},
+    {l:'Annual OpEx Δ',v:(to>=0?'+':'')+'$'+f(to)+'/yr',c:to<=0?'g':'b'},
+    {l:'10-Year Net',v:(tc+(to*10)>=0?'+':'')+'$'+f(tc+(to*10)),c:(tc+(to*10))<=0?'g':'b'},
+    {l:'Levers Active',v:bundle.length,c:'g'}
+  ]:[
+    {l:cur.perfLbl+' Baseline',v:cur.perfBase+' '+cur.perfUnit,c:''},
+    {l:cur.perfLbl+' Target',v:(cur.perfDir==='lower'?'< ':'> ')+cur.perfTarget+' '+cur.perfUnit,c:''},
+    {l:cur.perfLbl+' Revised',v:rp+' '+cur.perfUnit,c:perfMet?'g':'b'},
+    {l:'Budget Cut',v:'$'+f(cut),c:cutMet?'g':'b'},
+    {l:'Levers Active',v:bundle.length,c:'g'}
+  ];
+  m.innerHTML=metrics.map(x=>`<div class="sp-m"><div class="sp-m-lbl">${x.l}</div><div class="sp-m-val ${x.c}">${x.v}</div></div>`).join('');
+}
+
+function updAnalyst(){
+  const p=document.getElementById('tp-analyst');
+  if(!p.classList.contains('active'))return;
+  // destroy & rebuild
+  Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});
+  charts={};
+  renderAnalyst();
+}
+
+function runModel(){
+  // Build/refresh all charts with current bundle state
+  const placeholder=document.getElementById('analystPlaceholder');
+  const charts_div=document.getElementById('analystCharts');
+  if(placeholder) placeholder.style.display='none';
+  if(charts_div) charts_div.style.display='block';
+  buildAnalystCharts();
+  buildScorePanel();
+  saveAnalysis();
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// FACILITATOR
+// ═══════════════════════════════════════════════════════════
+function renderFac(){
+  const p=document.getElementById('tp3');
+  p.innerHTML=`
+  <div class="fac-sec"><h3>Facilitation Prompts</h3><ul class="fp">
+    <li>🎯 <b>Alignment:</b> "What is our North Star?" · "Does this move us closer or further?"</li>
+    <li>🔗 <b>Systems Thinking:</b> "What secondary impacts does that decision create?" · "Does this affect envelope, loads, or operations?"</li>
+    <li>📦 <b>Bundle Thinking:</b> "Instead of one big change, what combination of smaller moves works together?"</li>
+    <li>💰 <b>Cost vs Performance:</b> "Is this cost reduction sacrificing long-term performance or resilience?"</li>
+    <li>⚠️ <b>One discipline dominates?</b> "Let's hear from [other role] before we decide."</li>
+    <li>⚠️ <b>Team takes one big cut?</b> "Could a bundle of smaller changes be safer for the North Star?"</li>
+    <li>⚠️ <b>North Star forgotten?</b> "Check the performance impact — open the Analyst tab together."</li>
+    <li>📊 <b>Use the Analyst Dashboard</b> tab to project real-time impacts as the team selects levers.</li>
+  </ul></div>
+  <div class="fac-sec"><h3>Scenario Brief</h3><div class="bb"><span class="bb-lbl">Context for this round</span><p>${cur.brief}</p></div></div>
+  <div class="fac-sec"><h3>All Roles — Quick Reference</h3><div class="frg" id="frg"></div></div>
+  <div class="fac-sec"><h3>Time Guide</h3><ul class="fp">
+    <li>⏱ 0–3 min · Scenario briefing: read context aloud, confirm roles</li>
+    <li>⏱ 3–12 min · Discussion: each role presents their levers and trade-offs to the team</li>
+    <li>⏱ 12–15 min · Bundle lock: facilitator guides team to final consensus selection</li>
+    <li>⏱ After · Open Analyst Dashboard together — tally and discuss results as a group</li>
+  </ul></div>`;
+  const g=document.getElementById('frg');
+  const byR={};
+  cur.levers.forEach(lv=>{if(!byR[lv.role])byR[lv.role]=[];byR[lv.role].push(lv);});
+  Object.keys(byR).forEach(r=>{
+    const c=document.createElement('div'); c.className='frc';
+    c.innerHTML=`<div class="frc-r">${r}</div><div class="frc-l">${byR[r].map(l=>'· '+l.name).join('<br>')}</div>`;
+    g.appendChild(c);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// ANSWER KEY
+// ═══════════════════════════════════════════════════════════
+let akUnlocked=false;
+
+function renderAK(){
+  const p=document.getElementById('tp4');
+  if(!akUnlocked){
+    p.innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px;text-align:center">
+      <div style="font-size:36px;margin-bottom:16px">🔒</div>
+      <div style="font-family:Montserrat,sans-serif;font-weight:900;font-size:18px;margin-bottom:6px;letter-spacing:-.01em">Answer Key</div>
+      <div style="font-size:10px;color:var(--slate);font-family:Kanit,sans-serif;margin-bottom:24px;max-width:280px;line-height:1.6">Enter the password to reveal options for the rescue bundle.</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="akPwInput" type="password" placeholder="Password"
+          style="padding:9px 14px;font-family:Montserrat,sans-serif;font-size:12px;border:1px solid var(--purple);background:var(--wh);color:var(--ink);outline:none;width:180px"
+          onkeydown="if(event.key==='Enter')checkAKPassword()">
+        <button class="btn btn-purple" onclick="checkAKPassword()" style="padding:9px 16px;font-size:10px">Unlock</button>
+      </div>
+      <div id="akPwErr" style="margin-top:10px;font-size:9px;color:var(--red);font-family:Kanit,sans-serif;display:none">Incorrect password — try again.</div>
+    </div>`;
+    return;
+  }
+  p.innerHTML=`<div style="margin-bottom:16px"><h3 style="font-family:Montserrat,sans-serif;font-size:17px;font-weight:900;margin-bottom:5px;letter-spacing:-.01em">Answer Key — Optimal Bundle</h3>
+  <p style="font-size:10px;color:var(--slate);line-height:1.7;font-family:Kanit,sans-serif">Best bundle to protect the North Star while meeting the budget. Multiple valid bundles exist — use this as a discussion anchor, not the only correct answer.</p></div>
+  <table class="ak-tbl"><thead><tr><th>Role</th><th>Lever</th><th>Option</th><th>CapEx</th><th>Performance</th><th>Key?</th></tr></thead>
+  <tbody id="akTb"></tbody></table>
+  <div style="margin-top:18px;background:var(--green-faint);border:1px solid var(--green2);border-left:4px solid var(--green2);padding:13px 15px">
+    <div style="font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:3px;font-family:Montserrat,sans-serif;font-weight:700">Optimal Result</div>
+    <div style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:900;letter-spacing:-.01em">${cur.perfResult}</div>
+  </div>
+  <div style="margin-top:16px">
+    <button class="btn btn-purple" onclick="runAnswerKeyAnalysis()" style="width:100%;padding:12px;font-size:11px;letter-spacing:.05em">
+      📊 Run Analysis on Answer Key Bundle
+    </button>
+  </div>`;
+  const tb=document.getElementById('akTb');
+  cur.levers.forEach((lv,i)=>{
+    lv.opts.forEach((o,oi)=>{
+      const leverInKey=cur.akIdx.includes(i);
+      const correctOpt=cur.akOpts&&cur.akOpts[i]!==undefined?cur.akOpts[i]:0;
+      const k=leverInKey&&oi===correctOpt;
+      const tr=document.createElement('tr'); if(k)tr.className='aky';
+      const ps=cur.isS5?(o.opex&&o.opex!==0?(o.opex>0?'+':'')+f(o.opex)+'/yr OpEx':'—'):(o.perf!==0?(o.perf>0?'+':'')+o.perf+' '+cur.perfUnit:'—');
+      tr.innerHTML=`<td>${lv.role}</td><td>${lv.name}</td><td>${o.lbl}</td>
+        <td>${o.capex>=0?'+':''}$${f(o.capex)}</td><td>${ps}</td>
+        <td><span class="ak-b ${k?'y':'n'}">${k?'✓ Yes':'No'}</span></td>`;
+      tb.appendChild(tr);
+    });
+  });
+}
+
+function runAnswerKeyAnalysis(){
+  // Load the answer key bundle
+  bundle=[];
+  cur.levers.forEach((lv,li)=>{
+    if(!cur.akIdx.includes(li)) return;
+    const oi=cur.akOpts&&cur.akOpts[li]!==undefined?cur.akOpts[li]:0;
+    const o=lv.opts[oi];
+    bundle.push({li,oi,name:lv.name+': '+o.lbl.split('(')[0].trim(),capex:o.capex,opex:o.opex||0,perf:o.perf||0,role:lv.role});
+  });
+  // Refresh all tabs so My Role + All Levers show the selections
+  updAll();
+  analystDirty=false;
+  switchTab(2, document.getElementById('t2'));
+  setTimeout(()=>runModel(),150);
+}
+
+function checkAKPassword(){
+  const input=document.getElementById('akPwInput');
+  const err=document.getElementById('akPwErr');
+  if(!input)return;
+  if(input.value==='BTZxIDP'){
+    akUnlocked=true;
+    renderAK();
+  } else {
+    err.style.display='block';
+    input.value='';
+    input.focus();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// BUNDLE
+// ═══════════════════════════════════════════════════════════
+function togOpt(li,oi,el){
+  const ei=bundle.findIndex(b=>b.li===li&&b.oi===oi);
+  if(ei>=0){bundle.splice(ei,1);}
+  else{
+    const sl=bundle.findIndex(b=>b.li===li); if(sl>=0)bundle.splice(sl,1);
+    // S3: remove any other lever from the same role before adding
+    if(cur.isS3Tiered){
+      const thisRole=cur.levers[li].role;
+      for(let i=bundle.length-1;i>=0;i--){ if(bundle[i].role===thisRole) bundle.splice(i,1); }
+    }
+    const lv=cur.levers[li],o=lv.opts[oi];
+    bundle.push({li,oi,name:lv.name+': '+o.lbl.split('(')[0].trim(),capex:o.capex,opex:o.opex||0,perf:o.perf||0,role:lv.role});
+  }
+  updAll();
+}
+function togSingle(li,oi,btn){
+  const ei=bundle.findIndex(b=>b.li===li);
+  if(ei>=0){bundle.splice(ei,1);}
+  else{
+    // S3: remove any other lever from the same role before adding
+    if(cur.isS3Tiered){
+      const thisRole=cur.levers[li].role;
+      for(let i=bundle.length-1;i>=0;i--){ if(bundle[i].role===thisRole) bundle.splice(i,1); }
+    }
+    const lv=cur.levers[li],o=lv.opts[oi];
+    bundle.push({li,oi,name:lv.name+': '+o.lbl.split('(')[0].trim(),capex:o.capex,opex:o.opex||0,perf:o.perf||0,role:lv.role});
+  }
+  updAll();
+}
+function clearBundle(){ bundle=[]; updAll(); }
+function removeBI(i){bundle.splice(i,1);updAll();}
+
+function updAll(){
+  analystDirty=true;
+  updBudget(); renderBundle(); renderMyRole(); renderAllLevers(); renderTots();
+  updAnalystStale(); checkDependencies();
+}
+
+function renderBundle(){
+  const l=document.getElementById('bundleList');
+  if(!bundle.length){l.innerHTML='<div class="bun-empty">No levers selected yet</div>';return;}
+  l.innerHTML='';
+  bundle.forEach((b,i)=>{
+    const d=document.createElement('div'); d.className='bi';
+    // show perf delta too if non-zero
+    const perfStr=(!cur.isS5&&b.perf!==0)?`<div class="bi-c" style="color:${b.perf<0&&cur.perfDir==='lower'?'var(--lime)':b.perf>0&&cur.perfDir==='higher'?'var(--lime)':'#f88'};font-size:8px">${b.perf>0?'+':''}${b.perf} ${cur.perfUnit.split('/')[0]}</div>`:'';
+    d.innerHTML=`<div class="bi-n">${b.name}</div>
+      ${perfStr}
+      <div class="bi-c ${b.capex<0?'neg':'pos'}">${b.capex>=0?'+':''}$${f(Math.abs(b.capex))}</div>
+      <button class="bi-rm" onclick="removeBI(${i})">×</button>`;
+    l.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// BUDGET + TOTALS + PERF DELTA IN SIDEBAR
+// ═══════════════════════════════════════════════════════════
+function updBudget(){
+  const tc=bundle.reduce((s,b)=>s+b.capex,0);
+  const to=bundle.reduce((s,b)=>s+(b.opex||0),0);
+  const tp=bundle.reduce((s,b)=>s+(b.perf||0),0);
+  const n=document.getElementById('budNum'),r=document.getElementById('budRem'),bar=document.getElementById('budBar');
+  const pdv=document.getElementById('perfDeltaVal');
+
+  // Performance delta display
+  if(cur.isS5){
+    pdv.textContent=(tc>=0?'+':'')+'$'+f(tc);
+    pdv.className='bud-perf-val '+(tc<=0?'good':'bad');
+  } else if(cur.isS3Tiered){
+    const s3=calcS3();
+    const ratioOk=s3.ratio>=cur.perfTarget;
+    pdv.textContent=s3.ratio.toFixed(3);
+    pdv.className='bud-perf-val '+(ratioOk?'good':s3.pts>0?'neutral':'neutral');
+  } else {
+    const rp=cur.perfBase+tp;
+    const perfMet=cur.perfDir==='lower'?rp<=cur.perfTarget:rp>=cur.perfTarget;
+    pdv.textContent=rp+' '+cur.perfUnit;
+    pdv.className='bud-perf-val '+(perfMet?'good':rp===cur.perfBase?'neutral':'bad');
+  }
+
+  if(cur.isS5){
+    const met=tc<=0;
+    n.textContent=(tc>=0?'+':'')+'$'+f(Math.abs(tc));
+    n.style.color=met?'var(--lime)':tc>0?'#f88':'white';
+    r.textContent=met?'✓ CapEx balanced':'$'+f(Math.abs(tc))+' over target';
+    r.className='bud-rem'+(met?' met':'');
+    bar.style.width=(met?'100':Math.min(80,Math.max(10,(1-tc/500000)*50)))+'%';
+    bar.className='bud-bar'+(met?' met':tc>0?' over':'');
+  } else if(cur.isS3Tiered){
+    const s3=calcS3();
+    const ptsOk=s3.pts>=100, ratioOk=s3.ratio>=cur.perfTarget, met=ptsOk&&ratioOk;
+    n.textContent=(s3.capex>=0?'+ $':'- $')+f(Math.abs(s3.capex));
+    n.style.color=ptsOk?'var(--lime)':'white';
+    r.textContent=ptsOk?'✓ '+s3.pts+' pts — MLI Select unlocked':s3.pts+' / 100 pts needed';
+    r.className='bud-rem'+(ptsOk?' met':'');
+    const pct=Math.min(100,Math.max(0,(s3.pts/100)*100));
+    bar.style.width=pct+'%';
+    bar.className='bud-bar'+(ptsOk?' met':'');
+  } else {
+    const cut=-tc, pct=Math.min(100,Math.max(0,(cut/cur.budCut)*100)), met=cut>=cur.budCut;
+    const overBudget=cut<0;
+    n.textContent=(cut>=0?'- $':'+ $')+f(Math.abs(cut));
+    n.style.color=met?'var(--lime)':overBudget?'#f88':'white';
+    r.textContent=met?'✓ Target reached!':overBudget?'$'+f(Math.abs(cut))+' added to budget':'$'+f(cur.budCut-cut)+' still to cut';
+    r.className='bud-rem'+(met?' met':overBudget?' over':'');
+    bar.style.width=(overBudget?'0':pct)+'%';
+    bar.className='bud-bar'+(met?' met':overBudget?' over':'');
+  }
+}
+
+function renderTots(){
+  // Write inline status card into a div at bottom of tp0 (My Role) and tp1 (All Levers)
+  ['totInline0','totInline1'].forEach(eid=>{
+    const bar=document.getElementById(eid);
+    if(!bar)return;
+    const tc=bundle.reduce((s,b)=>s+b.capex,0);
+    const tp=bundle.reduce((s,b)=>s+(b.perf||0),0);
+    const to=bundle.reduce((s,b)=>s+(b.opex||0),0);
+    if(cur.isS5){
+      const t10=tc+(to*10),cM=tc<=0,pM=t10<=0,both=cM&&pM;
+      bar.className='status-card'+(both?' met':'');
+      bar.innerHTML=`
+        <div class="sc-item"><div class="sc-lbl">CapEx Balance</div><div class="sc-val ${cM?'g':'b'}">${tc>=0?'+':''}$${f(Math.abs(tc))}</div><div class="sc-targ">Target: ≤ $0</div></div>
+        <div class="sc-item"><div class="sc-lbl">OpEx/yr</div><div class="sc-val ${to<=0?'g':'b'}">${to>=0?'+':''}$${f(Math.abs(to))}/yr</div></div>
+        <div class="sc-item"><div class="sc-lbl">10-Year Net</div><div class="sc-val ${pM?'g':'b'}">${t10>=0?'+':''}$${f(Math.abs(t10))}</div><div class="sc-targ">Target: break even</div></div>
+        <div class="sc-badge ${both?'met':'not'}">${both?'✓ Board Approved':'In Progress'}</div>`;
+    } else if(cur.isS3Tiered){
+      const s3=calcS3();
+      const ptsOk=s3.pts>=100, ratioOk=s3.ratio>=cur.perfTarget, both=ptsOk&&ratioOk;
+      bar.className='status-card'+(both?' met':'');
+      bar.innerHTML=`
+        <div class="sc-item"><div class="sc-lbl">CMHC Points</div><div class="sc-val ${ptsOk?'g':s3.pts>0?'':'b'}">${s3.pts} <span style="font-size:10px;font-weight:400">pts</span></div><div class="sc-targ">Target: ≥ 100</div></div>
+        <div class="sc-item"><div class="sc-lbl">Coverage Ratio</div><div class="sc-val ${ratioOk?'g':'b'}">${s3.ratio.toFixed(3)}</div><div class="sc-targ">Target: ≥ ${cur.perfTarget.toFixed(3)} | Base: ${cur.perfBase.toFixed(3)}</div></div>
+        <div class="sc-item"><div class="sc-lbl">CapEx Added</div><div class="sc-val n">+ $${f(s3.capex)}</div></div>
+        <div class="sc-badge ${both?'met':'not'}">${both?'✓ MLI Select Unlocked':ptsOk?'✓ 100 pts — optimize ratio':'Need '+Math.max(0,100-s3.pts)+' more pts'}</div>`;
+    } else {
+      const cut=-tc,pct=Math.min(100,cut<0?0:Math.round(cut/cur.budCut*100));
+      const rp=cur.perfBase+tp;
+      const cM=cut>=cur.budCut;
+      const overB=cut<0;
+      const pM=cur.perfDir==='lower'?rp<=cur.perfTarget:rp>=cur.perfTarget;
+      const both=cM&&pM;
+      bar.className='status-card'+(both?' met':'');
+      bar.innerHTML=`
+        <div class="sc-item"><div class="sc-lbl">Budget Cut</div><div class="sc-val ${cM?'g':overB?'b':''}${overB?' over':''}">${overB?'+ $'+f(Math.abs(cut))+' added':'- $'+f(Math.abs(cut))+' saved'}</div><div class="sc-targ">Target: - $${f(cur.budCut)}</div></div>
+        <div class="sc-item"><div class="sc-lbl">${cur.perfLbl}</div><div class="sc-val ${pM?'g':'b'}">${rp} <span style="font-size:10px;font-weight:400">${cur.perfUnit}</span></div><div class="sc-targ">Target: ${cur.perfDir==='lower'?'≤':'≥'} ${cur.perfTarget}</div></div>
+        <div class="sc-item"><div class="sc-lbl">Levers</div><div class="sc-val n">${bundle.length}</div></div>
+        <div class="sc-badge ${both?'met':'not'}">${both?'✓ Design Rescued':'In Progress'}</div>`;
+    }
+  });
+}
+
+
+function triggerRescue(){
+  rescueShown=true;
+  const tc=bundle.reduce((s,b)=>s+b.capex,0);
+  const tp=bundle.reduce((s,b)=>s+(b.perf||0),0);
+  const to=bundle.reduce((s,b)=>s+(b.opex||0),0);
+  const cut=-tc, rp=cur.perfBase+tp;
+
+  // (history saved via Run Model — not on rescue)
+
+  // Populate modal
+  const isS5=cur.isS5;
+  document.getElementById('rescueIcon').textContent=isS5?'📊':'🏆';
+  document.getElementById('rescueTitle').textContent=isS5?'Board Approved!':'Design Rescued!';
+  document.getElementById('rescueSub').textContent=isS5
+    ?`The business case stacks up. CapEx balanced, 10-year payback achieved with ${bundle.length} levers.`
+    :`The team protected the North Star and met the budget target with ${bundle.length} levers.`;
+
+  const stats=isS5
+    ?`<div class="rs-stat"><div class="rsn">$${f(Math.abs(tc))}</div><div class="rsl">CapEx Balanced</div></div>
+       <div class="rs-stat"><div class="rsn">${bundle.length}</div><div class="rsl">Levers Used</div></div>`
+    :`<div class="rs-stat"><div class="rsn">$${f(cut)}</div><div class="rsl">Budget Cut</div></div>
+       <div class="rs-stat"><div class="rsn">${rp} ${cur.perfUnit.split('/')[0]}</div><div class="rsl">${cur.perfLbl}</div></div>
+       <div class="rs-stat"><div class="rsn">${bundle.length}</div><div class="rsl">Levers</div></div>`;
+  document.getElementById('rescueStats').innerHTML=stats;
+
+  // Next scenario button
+  const nextIdx=SC.findIndex(s=>s.id===cur.id)+1;
+  const nextBtn=document.getElementById('rescueNextBtn');
+  if(nextIdx<SC.length){
+    nextBtn.textContent='Next: '+SC[nextIdx].name+' →';
+    nextBtn.style.display='';
+  } else {
+    nextBtn.textContent='All Done — Debrief →';
+    nextBtn.onclick=()=>showScreen('debrief');
+  }
+
+  setTimeout(()=>document.getElementById('rescueOverlay').classList.add('show'),400);
+}
+function showRescueModal(){ document.getElementById('rescueOverlay').classList.add('show'); }
+function closeRescue(){ document.getElementById('rescueOverlay').classList.remove('show'); }
+function goNextScenario(){
+  closeRescue();
+  const nextIdx=SC.findIndex(s=>s.id===cur.id)+1;
+  if(nextIdx<SC.length){ selId=SC[nextIdx].id; launchScenario(); }
+  else showScreen('debrief');
+}
+
+// ═══════════════════════════════════════════════════════════
+// TIMER — with expired overlay
+// ═══════════════════════════════════════════════════════════
+function toggleTimer(){
+  tRunning=!tRunning;
+  const b=document.getElementById('tToggle');
+  if(tRunning){
+    b.textContent='Pause'; b.classList.remove('go');
+    tInt=setInterval(()=>{
+      tSec--;
+      if(tSec<=0){
+        tSec=0; clearInterval(tInt); tRunning=false;
+        b.textContent='Done'; b.classList.add('go');
+        // Flash timer section and show overlay
+        document.getElementById('timerDig').parentElement.classList.add('expired');
+        setTimeout(()=>{
+          document.getElementById('timerDig').parentElement.classList.remove('expired');
+          document.getElementById('timerOverlay').classList.add('show');
+        },100);
+      }
+      updTimer();
+    },1000);
+  } else { clearInterval(tInt); b.textContent='Resume'; b.classList.add('go'); }
+}
+function resetTimer(){ clearInterval(tInt); tRunning=false; tSec=900; const b=document.getElementById('tToggle'); b.textContent='Start'; b.classList.add('go'); updTimer(); }
+function updTimer(){ const m=Math.floor(tSec/60),s=tSec%60; const el=document.getElementById('timerDig'); el.textContent=`${m}:${s.toString().padStart(2,'0')}`; el.className='td'+(tSec<=60?' crit':tSec<=180?' warn':''); }
+function closeTimerAlert(){ document.getElementById('timerOverlay').classList.remove('show'); }
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════
+function switchTab(i,btn){
+  const ids=['tp0','tp1','tp-analyst','tp4'];
+  ids.forEach((id,j)=>{ const el=document.getElementById(id); if(el){el.classList.toggle('active',j===i);} });
+  [0,1,2,4].forEach((tid,j)=>{ const t=document.getElementById('t'+tid); if(t)t.classList.toggle('active',j===i); });
+  if(i===2){ Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}}); charts={}; renderAnalyst(); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// FORMAT
+// ═══════════════════════════════════════════════════════════
+function f(n){ n=Math.abs(Math.round(n)); if(n>=1000000)return(n/1000000).toFixed(1).replace(/\.0$/,'')+'M'; if(n>=1000)return(n/1000).toFixed(0)+'k'; return n.toString(); }
+
+// ═══════════════════════════════════════════════════════════
+// SIDEBAR TOGGLE
+// ═══════════════════════════════════════════════════════════
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const btn=document.getElementById('sbPinBtn');
+  sbVisible=!sbVisible;
+  if(sbVisible){
+    sb.classList.remove('hidden');
+    btn.classList.remove('visible');
+  } else {
+    sb.classList.add('hidden');
+    btn.classList.add('visible');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// ANALYST STALE INDICATOR
+// ═══════════════════════════════════════════════════════════
+function updAnalystStale(){
+  const el=document.getElementById('analystStale');
+  if(!el) return;
+  if(analystDirty){ el.classList.add('show'); }
+  else { el.classList.remove('show'); }
+}
+
+
+// init
+buildGrid();
+</script>
+</body>
+</html>
